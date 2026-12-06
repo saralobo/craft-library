@@ -2,6 +2,7 @@
 // shows is the same markup, CSS and motion as on the site.
 import { createElement, useEffect, useRef } from 'react';
 import { mountLike } from './like.js';
+import { mountSave } from './save.js';
 import { mountMagnet } from './magnet.js';
 import { mountGlassNav } from './glassnav.js';
 import { mountIridescentCard } from './card-mount.js';
@@ -25,6 +26,17 @@ export function LikeButton({ defaultLiked = false, label, onChange, className, s
     const m = mountLike(host.current, { liked: defaultLiked, label, onChange: (v) => change.current && change.current(v) });
     return () => m.destroy();
   }, [label]);
+  return createElement('span', { ref: host, className, style: { ...HOST, ...style } });
+}
+
+// The two words (labels: { save, saved }) roll into each other and the pill grows or shrinks to fit the new one.
+export function SaveButton({ defaultSaved = false, labels, label, onChange, className, style }) {
+  const host = useRef(null), change = useLatest(onChange);
+  const words = labels ? labels.save + '\n' + labels.saved : '';
+  useEffect(() => {
+    const m = mountSave(host.current, { saved: defaultSaved, labels, label, onChange: (v) => change.current && change.current(v) });
+    return () => m.destroy();
+  }, [words, label]);
   return createElement('span', { ref: host, className, style: { ...HOST, ...style } });
 }
 
@@ -139,4 +151,4 @@ export function TokenWheel({ height = 900, labels, frame, controls, autoplay, fo
   return createElement('div', { ref: host, className, style: { position: 'relative', width: '100%', height, ...style } });
 }
 
-export { mountLike, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountPanoramaReel, mountMapPin, mountTokenWheel };
+export { mountLike, mountSave, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountPanoramaReel, mountMapPin, mountTokenWheel };

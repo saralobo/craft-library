@@ -1,7 +1,8 @@
-// <glass-nav>, <like-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin> and <token-wheel>: the
+// <glass-nav>, <like-button>, <save-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin> and <token-wheel>: the
 // pieces as HTML tags, for pages without React. They render into the page itself (no shadow root), so the glass can
 // blend with what is behind it.
 import { mountLike } from './like.js';
+import { mountSave } from './save.js';
 import { mountMagnet } from './magnet.js';
 import { mountGlassNav } from './glassnav.js';
 import { mountIridescentCard } from './card-mount.js';
@@ -20,7 +21,7 @@ function define(name, mount, options) {
   customElements.define(name, class extends HTMLElement {
     connectedCallback() {
       if (this.piece) return;                                    // moved, not new: it keeps its state
-      css('craft-hosts', 'like-button,magnetic-icon{display:inline-block;line-height:0;vertical-align:middle}');
+      css('craft-hosts', 'like-button,save-button,magnetic-icon{display:inline-block;line-height:0;vertical-align:middle}');
       this.piece = mount(this, options(this));
     }
   });
@@ -31,6 +32,14 @@ define('like-button', mountLike, (el) => ({
   liked: el.hasAttribute('liked'),
   label: el.getAttribute('label') || undefined,
   onChange: (liked) => { el.toggleAttribute('liked', liked); send(el, 'change', { liked }); }
+}));
+// the save button: saved starts it saved; label-save and label-saved are the two words; each tap fires "change"
+// with e.detail.saved
+define('save-button', mountSave, (el) => ({
+  saved: el.hasAttribute('saved'),
+  labels: { save: el.getAttribute('label-save') || 'Save', saved: el.getAttribute('label-saved') || 'Saved' },
+  label: el.getAttribute('label') || undefined,
+  onChange: (saved) => { el.toggleAttribute('saved', saved); send(el, 'change', { saved }); }
 }));
 define('magnetic-icon', mountMagnet, (el) => ({
   label: el.getAttribute('label') || undefined,
@@ -137,4 +146,4 @@ define('token-wheel', (el, o) => {
   turned: el.hasAttribute('turned') && el.getAttribute('turned') !== 'false'
 }));
 
-export { mountLike, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountPanoramaReel, mountMapPin, mountTokenWheel };
+export { mountLike, mountSave, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountPanoramaReel, mountMapPin, mountTokenWheel };

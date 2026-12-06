@@ -36,6 +36,35 @@ export function mountLike(host, o = {}) {
 }
 `);
 
+// ---- save button
+const BOOKMARK = 'M7 3h10a2 2 0 0 1 2 2v15.03a.6.6 0 0 1-.95.49L12 16.25l-6.05 4.27a.6.6 0 0 1-.95-.49V5a2 2 0 0 1 2-2z';
+const SAVE_ICON = '<span class="savebtn-icon" aria-hidden="true"><span class="savebtn-pocket"><svg viewBox="0 0 24 24" width="24" height="24"><path class="savebtn-ribbon" d="' + BOOKMARK + '"></path></svg></span>' +
+  '<svg viewBox="0 0 24 24" width="24" height="24"><path class="savebtn-line" d="' + BOOKMARK + '"></path></svg><span class="savebtn-fx"><i></i><i></i><i></i></span></span>';
+out('save.js', `// Save button · Craft Library, by Sara Lobo. save.css and save.js from the library, unchanged, around a mount.
+import { css } from './style.js';
+const CSS = ${JSON.stringify(read('save.css'))};
+const ICON = ${JSON.stringify(SAVE_ICON)};
+${engine(read('save.js'))}
+// host: the element the button goes in. o: { saved, labels: { save, saved } (the two words), label (the accessible
+// name, default the first word), onChange(saved) }
+export function mountSave(host, o = {}) {
+  css('craft-save', CSS);
+  const S = engine();
+  const words = { save: 'Save', saved: 'Saved', ...(o.labels || {}) };
+  host.innerHTML = '<button class="savebtn" type="button" aria-pressed="false">' + ICON + '<span class="savebtn-label" aria-hidden="true"><span class="savebtn-track"><span class="savebtn-word"></span><span class="savebtn-word"></span></span></span></button>';
+  const btn = host.firstChild, w = btn.querySelectorAll('.savebtn-word');
+  w[0].textContent = words.save; w[1].textContent = words.saved;
+  btn.setAttribute('aria-label', o.label || words.save);
+  const fit = () => S.fitSave(btn);
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  if (o.saved) S.setSave(btn, true, true);
+  const mo = new MutationObserver(() => { if (o.onChange) o.onChange(btn.getAttribute('aria-pressed') === 'true'); });
+  mo.observe(btn, { attributes: true, attributeFilter: ['aria-pressed'] });
+  return { button: btn, set: (on, quiet) => S.setSave(btn, on, quiet), fit, destroy() { mo.disconnect(); host.innerHTML = ''; } };
+}
+`);
+
 // ---- magnetic icon
 const RING = '<svg class="mag-ring" viewBox="0 0 40 40" aria-hidden="true"><defs>' +
   '<linearGradient id="magMetal" x1="32" y1="3.5" x2="20" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#999"></stop><stop offset=".452" stop-color="#fff"></stop><stop offset="1" stop-color="#A2A2A2"></stop></linearGradient>' +
@@ -170,7 +199,7 @@ const cardFromCdn = { name: 'card-from-cdn', setup(b) {
   b.onResolve({ filter: /\/panorama-assets\.js$/ }, () => ({ path: fileURLToPath(new URL('./src/panorama-assets-cdn.js', import.meta.url)) }));
 } };
 await build({ entryPoints: [fileURLToPath(new URL('./dist/cdn.js', import.meta.url))], bundle: true, format: 'iife', target: 'es2020', outfile: fileURLToPath(new URL('./dist/craft.js', import.meta.url)), legalComments: 'none', plugins: [cardFromCdn], logLevel: 'error',
-  banner: { js: '/*! Sara Lobo Library · liquid glass nav bar, bursting heart, magnetic icon, iridescent card, glass piggy bank, magic sphere, sweep, panorama, map pin, token wheel · <glass-nav>, <like-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin>, <token-wheel> · https://saralobolibrary.com · MIT */' } });
+  banner: { js: '/*! Sara Lobo Library · liquid glass nav bar, bursting heart, save button, magnetic icon, iridescent card, glass piggy bank, magic sphere, sweep, panorama, map pin, token wheel · <glass-nav>, <like-button>, <save-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin>, <token-wheel> · https://saralobolibrary.com · MIT */' } });
 // every file in dist/ starts with who made it, as a /*! comment: the kind minifiers and bundlers keep
 for (const f of readdirSync(new URL('./dist/', import.meta.url))) {
   if (!f.endsWith('.js')) continue;

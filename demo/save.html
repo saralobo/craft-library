@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save button · Sara Lobo Library</title>
+<!-- A 9:16 stage for recording the Save button. It reads the piece's own files from source/, so it needs no build.
+     Open it from a local server at the repository's root (for example: npx serve .) and go to /demo/save.html.
+     Keys: Space or Enter taps the button, R resets it without the animation. ?pt shows Salvar / Salvo. -->
+<link rel="stylesheet" href="../source/save.css">
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; background: #0b0b0c; }
+  .stage { position: relative; width: min(100vw, calc(100vh * 9 / 16)); aspect-ratio: 9 / 16; background: #ececea; display: grid; place-items: center; overflow: hidden; }
+  .zoom { scale: 2.4; }
+  .hint { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font: 13px/1.4 -apple-system, system-ui, sans-serif; color: #8a8a86; }
+  .rec .hint { display: none; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="zoom">
+    <button class="savebtn" type="button" aria-pressed="false" aria-label="Save">
+      <span class="savebtn-icon" aria-hidden="true">
+        <span class="savebtn-pocket"><svg viewBox="0 0 24 24" width="24" height="24"><path class="savebtn-ribbon" d="M7 3h10a2 2 0 0 1 2 2v15.03a.6.6 0 0 1-.95.49L12 16.25l-6.05 4.27a.6.6 0 0 1-.95-.49V5a2 2 0 0 1 2-2z"></path></svg></span>
+        <svg viewBox="0 0 24 24" width="24" height="24"><path class="savebtn-line" d="M7 3h10a2 2 0 0 1 2 2v15.03a.6.6 0 0 1-.95.49L12 16.25l-6.05 4.27a.6.6 0 0 1-.95-.49V5a2 2 0 0 1 2-2z"></path></svg>
+        <span class="savebtn-fx"><i></i><i></i><i></i></span>
+      </span>
+      <span class="savebtn-label" aria-hidden="true"><span class="savebtn-track"><span class="savebtn-word">Save</span><span class="savebtn-word">Saved</span></span></span>
+    </button>
+  </div>
+  <p class="hint">Tap the button · R resets · H hides this line</p>
+</div>
+<script src="../source/save.js"></script>
+<script>
+  var btn = document.querySelector('.savebtn'), words = document.querySelectorAll('.savebtn-word');
+  if (/[?&]pt\b/.test(location.search)) { words[0].textContent = 'Salvar'; words[1].textContent = 'Salvo'; btn.setAttribute('aria-label', 'Salvar'); }
+  fitSave(btn);
+  if (document.fonts) document.fonts.ready.then(function () { fitSave(btn); });
+  addEventListener('keydown', function (e) {
+    if (e.key === 'r' || e.key === 'R') setSave(btn, false, true);
+    if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('rec');
+  });
+</script>
+</body>
+</html>

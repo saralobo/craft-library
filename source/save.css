@@ -1,0 +1,192 @@
+/* Save button · Sara Lobo Library
+   A dark pill with a bookmark and a word. Saving: a gold ribbon falls into the outline, lands with a short squash
+   and two bounces, three sparks pop above it, and the word rolls from Save to Saved while the pill grows to fit.
+   Unsaving pulls the ribbon back up and rolls the word back. Every motion runs on its own property with its own
+   curve, so the fall, the squash and the roll never fight. Pairs with save.js. */
+
+:root {
+  --save-bg: #16171a;                            /* the pill */
+  --save-fg: #fff;                               /* the word and the empty outline */
+  --save-gold: #ffc53d;                          /* the ribbon, and the outline once saved */
+  --save-spring: cubic-bezier(.34, 1.4, .64, 1); /* fallback for browsers without linear() */
+}
+
+/* a damped spring (damping .55, 700 ms): about 12% over, a short settle, at rest at the end */
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --save-spring: linear(0, 0.034, 0.12, 0.24, 0.378, 0.52, 0.655, 0.778, 0.883, 0.968, 1.033, 1.079, 1.108, 1.123, 1.126, 1.12, 1.108, 1.092, 1.075, 1.057, 1.04, 1.025, 1.012, 1.002, 0.994, 0.989, 0.986, 0.984, 0.984, 0.985, 0.987, 0.989, 0.991, 0.993, 0.995, 0.997, 0.999, 1, 1.001, 1.001, 1);
+  }
+}
+
+/* the pill: 40px tall, 12px from the bookmark to the edge, 16px after the word */
+.savebtn {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 40px;
+  padding: 0 16px 0 12px;
+  border-radius: 20px;
+  background: var(--save-bg);
+  color: var(--save-fg);
+  font: 600 15px/20px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .22s cubic-bezier(.2, .8, .2, 1), filter .2s ease;
+}
+.savebtn:hover {
+  filter: brightness(1.18);
+}
+.savebtn:active {
+  transform: scale(.95);
+}
+.savebtn:focus-visible {
+  outline: 2px solid var(--save-gold);
+  outline-offset: 2px;
+}
+
+/* the bookmark: an outline, and a pocket of the same shape that the ribbon falls into */
+.savebtn-icon {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  transform-origin: 50% 100%;
+}
+.savebtn-icon svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+}
+.savebtn-pocket {
+  position: absolute;
+  inset: 0;
+  clip-path: path("M7 3h10a2 2 0 0 1 2 2v15.03a.6.6 0 0 1-.95.49L12 16.25l-6.05 4.27a.6.6 0 0 1-.95-.49V5a2 2 0 0 1 2-2z");
+}
+.savebtn-ribbon {
+  fill: var(--save-gold);
+  translate: 0 -24px;
+  transition: translate .26s cubic-bezier(.5, 0, .75, 0);
+}
+.savebtn-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  transition: stroke .2s ease;
+}
+.savebtn[aria-pressed="true"] .savebtn-ribbon {
+  translate: 0 0;
+}
+.savebtn[aria-pressed="true"] .savebtn-line {
+  stroke: var(--save-gold);
+}
+/* while it falls, the outline turns gold only as the ribbon lands */
+.savebtn.is-saving .savebtn-line {
+  transition-delay: .2s;
+}
+
+/* the fall: gravity in, then two bounces that shrink to nothing */
+.savebtn.is-saving .savebtn-ribbon {
+  animation: save-fall .56s linear both;
+}
+@keyframes save-fall {
+  0%   { translate: 0 -24px; animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  44%  { translate: 0 0;     animation-timing-function: cubic-bezier(0, .55, .45, 1); }
+  62%  { translate: 0 -3px;  animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  76%  { translate: 0 0;     animation-timing-function: cubic-bezier(0, .55, .45, 1); }
+  86%  { translate: 0 -.8px; animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  100% { translate: 0 0; }
+}
+/* the landing: as the ribbon hits the bottom, the bookmark squashes from its base, then springs back */
+.savebtn.is-saving .savebtn-icon {
+  animation: save-land .6s linear .17s both;
+}
+@keyframes save-land {
+  0%   { scale: 1 1;      animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
+  14%  { scale: 1.1 .84;  animation-timing-function: var(--save-spring); }
+  100% { scale: 1 1; }
+}
+
+/* three sparks above the bookmark, the moment it lands (they sit inside .savebtn-icon) */
+.savebtn-fx {
+  position: absolute;
+  left: 12px;
+  top: 2px;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.savebtn-fx i {
+  position: absolute;
+  left: -1px;
+  top: -5px;
+  width: 2px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--save-gold);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  rotate: var(--a);
+}
+.savebtn-fx i:nth-child(1) { --a: -48deg; --x: -3.7px; --y: -3.3px; }
+.savebtn-fx i:nth-child(2) { --a: 0deg;   --x: 0px;    --y: -5px; }
+.savebtn-fx i:nth-child(3) { --a: 48deg;  --x: 3.7px;  --y: -3.3px; }
+.savebtn.is-saving .savebtn-fx i {
+  animation: save-spark .4s cubic-bezier(.2, .7, .3, 1) .24s both;
+}
+@keyframes save-spark {
+  0%   { opacity: 1; translate: 0 0; scale: 1 .2; }
+  45%  { opacity: 1; scale: 1 1; }
+  100% { opacity: 0; translate: var(--x) var(--y); scale: 1 .4; }
+}
+
+/* the word: a window one line tall; the pill grows or shrinks to the new word on the same spring as the roll */
+.savebtn-label {
+  position: relative;
+  display: block;
+  height: 20px;
+  width: var(--save-w0, auto);
+  overflow: hidden;
+  transition: width .55s var(--save-spring) .06s;
+}
+.savebtn[aria-pressed="true"] .savebtn-label {
+  width: var(--save-w1, auto);
+}
+.savebtn-track {
+  display: block;
+  translate: 0 0;
+  transition: translate .55s var(--save-spring) .06s;
+}
+.savebtn[aria-pressed="true"] .savebtn-track {
+  translate: 0 -20px;
+}
+.savebtn-word {
+  display: block;
+  width: max-content;
+  height: 20px;
+  transition: opacity .3s ease .06s;
+}
+.savebtn[aria-pressed="false"] .savebtn-word + .savebtn-word,
+.savebtn[aria-pressed="true"] .savebtn-word:first-child {
+  opacity: 0;
+}
+
+/* reduced motion: no fall, no squash, no sparks, no roll; the ribbon and the word swap with a fade */
+@media (prefers-reduced-motion: reduce) {
+  .savebtn, .savebtn-label, .savebtn-track { transition: none; }
+  .savebtn.is-saving .savebtn-ribbon, .savebtn.is-saving .savebtn-icon, .savebtn.is-saving .savebtn-fx i { animation: none; }
+  .savebtn-ribbon { translate: 0 0; opacity: 0; transition: opacity .2s ease; }
+  .savebtn[aria-pressed="true"] .savebtn-ribbon { opacity: 1; }
+  .savebtn-track, .savebtn[aria-pressed="true"] .savebtn-track { translate: none; display: grid; }
+  .savebtn-word { grid-area: 1 / 1; transition: opacity .2s ease; }
+  .savebtn-label { width: auto; }
+}

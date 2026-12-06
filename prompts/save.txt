@@ -1,0 +1,23 @@
+Add the Save button from Sara Lobo Library to my app.
+
+Install:
+npm install craft-library
+
+Usage (React 18+):
+import { SaveButton } from 'craft-library';
+
+<SaveButton onChange={(saved) => saveItem(saved)} />   // saveItem: your own handler
+
+Plain HTML (no build step):
+<script src="https://cdn.jsdelivr.net/npm/craft-library@0/dist/craft.js"></script>
+<save-button></save-button>
+<!-- each tap fires a "change" event: e.detail.saved -->
+
+Props:
+- defaultSaved (in HTML, the saved attribute): starts saved, with no animation
+- onChange(saved): after every tap
+- labels: { save, saved }, the two words (in HTML, label-save and label-saved). Default "Save" and "Saved"
+- label: the accessible name (default the first word)
+
+A 40px dark pill with a bookmark and a word. Saving: a gold ribbon falls into the outline, lands with a short squash and two small bounces, three sparks pop above it, and the word rolls from Save to Saved while the pill grows to fit. Unsaving pulls the ribbon back up and rolls the word back. Use it as it is, without restyling it or rebuilding the animation.
+Docs: https://www.npmjs.com/package/craft-library
