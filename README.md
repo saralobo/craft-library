@@ -71,6 +71,28 @@ import { SaveButton } from 'craft-library';
 | `labels` | `{ save, saved }` | The two words. Default `"Save"` and `"Saved"`. |
 | `label` | `string` | The accessible name. Default the first word. |
 
+## Thermal receipt
+
+A receipt printer slot on a dark background. The paper feeds out in small steps, line by line, its end curls up as it cools and it sways in the air. On a phone it swings toward the low side when you tilt it. Pull it down and it tears at the perforation with a zigzag edge and falls away, leaving the stub in the slot.
+
+```jsx
+import { ThermalReceipt } from 'craft-library';
+
+<ThermalReceipt onTear={() => done()} />
+```
+
+| Prop | | |
+|---|---|---|
+| `height` | `number \| string` | The box it fills: 100% wide and this tall. Default `640`. |
+| `receipt` | `{ merchant, meta, lines, total, paid, footer }` | What is printed. `lines` is `[[label, amount]]` and `total` is `[label, amount]`. Default a café order. |
+| `labels` | `{ tear, torn, again }` | The accessible name, what is announced once torn, and the button to print again. |
+| `autoplay` | `boolean` | `false` waits for a tap instead of printing when it comes into view. Default `true`. |
+| `gyroscope` | `boolean` | `false` never reads the phone's tilt. On iOS the first tap asks for motion access. Default `true`. |
+| `onPrinted`, `onTear` | `() => void` | When the paper is out, and when it is torn off. |
+| `replay` | `any` | Change it (a counter, say) to print again. |
+
+It is a 2D canvas with no dependencies.
+
 ## Magnetic icon
 
 <a href="https://saralobolibrary.com/magnet?ref=npm"><img src="https://saralobolibrary.com/og/magnet.jpg" width="600" alt="Magnetic icon, Sara Lobo Library"></a>
@@ -250,7 +272,7 @@ It is WebGL with no dependencies, so one per screen is best. Your clip and pictu
 
 ## Plain HTML
 
-One script registers eleven tags. Same pieces, same props as attributes.
+One script registers twelve tags. Same pieces, same props as attributes.
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/craft-library@0/dist/craft.js"></script>
@@ -258,6 +280,7 @@ One script registers eleven tags. Same pieces, same props as attributes.
 <glass-nav active="0"></glass-nav>        <!-- "select" event: e.detail.index -->
 <like-button></like-button>               <!-- "change" event: e.detail.liked -->
 <save-button></save-button>               <!-- "change" event: e.detail.saved; saved, label-save, label-saved -->
+<thermal-receipt></thermal-receipt>       <!-- "receiptprinted" and "receipttear" events; receipt as JSON; label-tear, label-torn, label-again; autoplay="false", gyroscope="false"; el.print(), el.tear(); 100% wide, 640px tall unless you size it -->
 <magnetic-icon size="40"></magnetic-icon>
 <iridescent-card></iridescent-card>       <!-- "cardturn" event: e.detail.face; 100% wide, 480px tall unless you size it -->
 <piggy-bank></piggy-bank>                 <!-- "piggydone" event after each play; el.play() replays; 100% wide, 560px tall unless you size it -->
@@ -272,7 +295,7 @@ With a bundler and no React: `import 'craft-library/elements'`.
 
 ## Motion and access
 
-Every item is a real `<button>` with an accessible name; the nav marks the chosen one with `aria-current` and moves with the arrow keys. The card is a `role="button"` that Enter, Space and the arrow keys turn over; the piggy bank and the map pin's map are labelled images; the pin's address is announced as it changes and Confirm is a real button. With `prefers-reduced-motion`, the heart only changes colour, the save button's ribbon and word swap with a fade, the nav only slides, the magnet stays still, the card swaps faces with a fade, with no entrance and no breathing, the piggy bank stays in place while the coins appear inside it and its eyes close, the thinking balls hold still and only breathe, the panorama skips its opening and starts settled, the map pin appears in place without its flight, and the token wheel starts formed and still. The token wheel's wheel is a `role="button"` that Enter and Space replay, its title is a heading and its round buttons are real buttons with names. The panorama's title is a heading; its screens and cursor are decorative.
+Every item is a real `<button>` with an accessible name; the nav marks the chosen one with `aria-current` and moves with the arrow keys. The card is a `role="button"` that Enter, Space and the arrow keys turn over; the piggy bank and the map pin's map are labelled images; the receipt is a `role="button"` that Enter and Space print and tear, its tear is announced and Print again is a real button; the pin's address is announced as it changes and Confirm is a real button. With `prefers-reduced-motion`, the heart only changes colour, the save button's ribbon and word swap with a fade, the receipt prints at once, hangs still and fades away when torn, the nav only slides, the magnet stays still, the card swaps faces with a fade, with no entrance and no breathing, the piggy bank stays in place while the coins appear inside it and its eyes close, the thinking balls hold still and only breathe, the panorama skips its opening and starts settled, the map pin appears in place without its flight, and the token wheel starts formed and still. The token wheel's wheel is a `role="button"` that Enter and Space replay, its title is a heading and its round buttons are real buttons with names. The panorama's title is a heading; its screens and cursor are decorative.
 
 MIT · [Sara Lobo Library](https://saralobolibrary.com)
 

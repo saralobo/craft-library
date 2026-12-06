@@ -179,6 +179,20 @@ export function mountThinking(host, o = {}) {
 }
 `);
 
+// ---- thermal receipt: drawn on a canvas, with no dependencies
+out('receipt.js', `// Thermal receipt · Craft Library, by Sara Lobo. receipt.css and receipt.js from the library, unchanged, around a mount.
+import { css } from './style.js';
+const CSS = ${JSON.stringify(read('receipt.css'))};
+${engine(read('receipt.js'))}
+// host: the element the stage fills (give it a size; it is made for a phone screen). o: { receipt: { merchant, meta,
+// lines: [[label, amount]], total: [label, amount], paid, footer }, labels: { tear, torn, again }, autoplay (false: it
+// waits for a tap or print()), gyroscope (false: never read the phone's tilt), onPrinted(), onTear() }
+export function mountReceipt(host, o = {}) {
+  css('craft-receipt', CSS);
+  return engine().receipt(host, o);
+}
+`);
+
 // ---- panorama: a WebGL hero. The library's panorama.js is an ES module with no dependencies, so it goes in
 // unchanged. Its clip and pictures ship in dist/panorama/; for bundlers the mount reads them from jsDelivr at this exact
 // version (a bundler doesn't serve files out of node_modules), in craft.js from next to itself.
@@ -199,7 +213,7 @@ const cardFromCdn = { name: 'card-from-cdn', setup(b) {
   b.onResolve({ filter: /\/panorama-assets\.js$/ }, () => ({ path: fileURLToPath(new URL('./src/panorama-assets-cdn.js', import.meta.url)) }));
 } };
 await build({ entryPoints: [fileURLToPath(new URL('./dist/cdn.js', import.meta.url))], bundle: true, format: 'iife', target: 'es2020', outfile: fileURLToPath(new URL('./dist/craft.js', import.meta.url)), legalComments: 'none', plugins: [cardFromCdn], logLevel: 'error',
-  banner: { js: '/*! Sara Lobo Library · liquid glass nav bar, bursting heart, save button, magnetic icon, iridescent card, glass piggy bank, magic sphere, sweep, panorama, map pin, token wheel · <glass-nav>, <like-button>, <save-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin>, <token-wheel> · https://saralobolibrary.com · MIT */' } });
+  banner: { js: '/*! Sara Lobo Library · liquid glass nav bar, bursting heart, save button, magnetic icon, iridescent card, glass piggy bank, magic sphere, sweep, thermal receipt, panorama, map pin, token wheel · <glass-nav>, <like-button>, <save-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <thermal-receipt>, <panorama-reel>, <map-pin>, <token-wheel> · https://saralobolibrary.com · MIT */' } });
 // every file in dist/ starts with who made it, as a /*! comment: the kind minifiers and bundlers keep
 for (const f of readdirSync(new URL('./dist/', import.meta.url))) {
   if (!f.endsWith('.js')) continue;

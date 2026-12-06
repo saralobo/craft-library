@@ -1,0 +1,66 @@
+/* Thermal receipt · Sara Lobo Library
+   The stage the receipt prints into: it fills its box, on a dark ground the paper glows against. The paper, the slot
+   and every motion are drawn by receipt.js on the canvas; this file only places the canvas, the Print again button and
+   the focus ring. */
+
+.receipt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--receipt-bg, radial-gradient(120% 70% at 50% 0%, #2a2a2e 0%, #161618 55%, #0e0e10 100%));
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.receipt:focus-visible {
+  box-shadow: inset 0 0 0 2px #f7f5ef;
+}
+.receipt-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;                 /* a drag pulls the paper; it doesn't scroll the page */
+  cursor: grab;
+}
+.receipt-canvas:active {
+  cursor: grabbing;
+}
+.receipt-again {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  translate: -50% 0;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  background: #f7f5ef;
+  color: #161618;
+  font: 600 15px/44px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+  animation: receipt-again .4s cubic-bezier(.2, .8, .2, 1) both;
+}
+.receipt-again[hidden] {
+  display: none;
+}
+.receipt-again:focus-visible {
+  outline: 2px solid #f7f5ef;
+  outline-offset: 3px;
+}
+@keyframes receipt-again {
+  from { opacity: 0; translate: -50% 10px; }
+}
+.receipt-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .receipt-again { animation: none; }
+}

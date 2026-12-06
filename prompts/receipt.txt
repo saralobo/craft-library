@@ -1,0 +1,30 @@
+Add the Thermal receipt from Sara Lobo Library to my app.
+
+Install:
+npm install craft-library
+
+Usage (React 18+):
+import { ThermalReceipt } from 'craft-library';
+
+<ThermalReceipt
+  height={640}
+  receipt={{ merchant: 'My shop', meta: 'Order 0421', lines: [['Flat white', '4.50']], total: ['Total', '$4.50'], paid: 'Paid by card', footer: 'Thank you.' }}
+  onTear={() => done()}   // done: your own handler
+/>
+
+Plain HTML (no build step):
+<script src="https://cdn.jsdelivr.net/npm/craft-library@0/dist/craft.js"></script>
+<thermal-receipt style="height:640px"></thermal-receipt>
+<!-- "receiptprinted" when the paper is out, "receipttear" when it is torn off; el.print() prints again -->
+
+Props:
+- height: the box it fills, 100% wide and this tall (default 640)
+- receipt: { merchant, meta, lines: [[label, amount]], total: [label, amount], paid, footer } (in HTML, a JSON attribute)
+- labels: { tear, torn, again }, the accessible name, what is announced once torn, and the button to print again
+- autoplay: false waits for a tap instead of printing when it comes into view
+- gyroscope: false never reads the phone's tilt
+- onPrinted(), onTear()
+- replay: change it (a counter) to print again
+
+A receipt printer slot on a dark background. The paper feeds out in small steps with a printed order, its end curls up as it cools and it sways in the air. On a phone it swings toward the low side when you tilt it. Pull it down and it tears at the perforation with a zigzag edge and falls away; Enter or Space tears it too. Use it as it is, without restyling it or rebuilding the physics.
+Docs: https://www.npmjs.com/package/craft-library

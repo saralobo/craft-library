@@ -8,6 +8,7 @@ import { mountGlassNav } from './glassnav.js';
 import { mountIridescentCard } from './card-mount.js';
 import { mountPiggyBank } from './piggy-mount.js';
 import { mountThinking } from './thinking.js';
+import { mountReceipt } from './receipt.js';
 import { mountPanoramaReel } from './panorama-mount.js';
 import { mountMapPin } from './pin-mount.js';
 import { mountTokenWheel } from './tokens-mount.js';
@@ -105,6 +106,21 @@ function thinkingComponent(kind, name) {
 export const MagicSphere = thinkingComponent('sphere', 'MagicSphere');
 export const SweepSphere = thinkingComponent('sweep', 'SweepSphere');
 
+// The thermal receipt fills the box it renders (100% wide and `height` tall, 640px by default; it is made for a phone
+// screen). It prints when it first comes into view; grab the paper and pull to tear it off. receipt: { merchant, meta,
+// lines: [[label, amount]], total: [label, amount], paid, footer }. labels: { tear, torn, again }. replay: change it (a
+// counter) to print again. On a phone it swings with the tilt (iOS asks the first time the paper is touched).
+export function ThermalReceipt({ height = 640, receipt, labels, autoplay, gyroscope, replay, onPrinted, onTear, className, style }) {
+  const host = useRef(null), slip = useRef(null), last = useRef(replay), printed = useLatest(onPrinted), tear = useLatest(onTear);
+  const key = JSON.stringify([receipt, labels, autoplay, gyroscope]);
+  useEffect(() => {
+    const m = slip.current = mountReceipt(host.current, { receipt, labels, autoplay, gyroscope, onPrinted: () => printed.current && printed.current(), onTear: () => tear.current && tear.current() });
+    return () => { m.destroy(); slip.current = null; };
+  }, [key]);
+  useEffect(() => { if (last.current === replay) return; last.current = replay; if (slip.current) slip.current.print(); }, [replay]);
+  return createElement('div', { ref: host, className, style: { position: 'relative', width: '100%', height, ...style } });
+}
+
 // The Panorama fills the box it renders (100% wide and `height` tall, 640px by default): a hero for moving pictures.
 // With no `video` and no `stills` it shows the library's own clip and pictures; pass yours to make it your own (the
 // pictures must come from your site or one that allows CORS). replay: change it (a counter) to play the opening again.
@@ -151,4 +167,4 @@ export function TokenWheel({ height = 900, labels, frame, controls, autoplay, fo
   return createElement('div', { ref: host, className, style: { position: 'relative', width: '100%', height, ...style } });
 }
 
-export { mountLike, mountSave, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountPanoramaReel, mountMapPin, mountTokenWheel };
+export { mountLike, mountSave, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountReceipt, mountPanoramaReel, mountMapPin, mountTokenWheel };

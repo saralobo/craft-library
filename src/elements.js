@@ -1,4 +1,4 @@
-// <glass-nav>, <like-button>, <save-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin> and <token-wheel>: the
+// <glass-nav>, <like-button>, <save-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <thermal-receipt>, <panorama-reel>, <map-pin> and <token-wheel>: the
 // pieces as HTML tags, for pages without React. They render into the page itself (no shadow root), so the glass can
 // blend with what is behind it.
 import { mountLike } from './like.js';
@@ -8,6 +8,7 @@ import { mountGlassNav } from './glassnav.js';
 import { mountIridescentCard } from './card-mount.js';
 import { mountPiggyBank } from './piggy-mount.js';
 import { mountThinking } from './thinking.js';
+import { mountReceipt } from './receipt.js';
 import { mountPanoramaReel } from './panorama-mount.js';
 import { mountMapPin } from './pin-mount.js';
 import { mountTokenWheel } from './tokens-mount.js';
@@ -95,9 +96,26 @@ const thinkingOptions = (el) => ({
 define('magic-sphere', thinkingTag('sphere'), thinkingOptions);
 define('sweep-sphere', thinkingTag('sweep'), thinkingOptions);
 
+// JSON attributes (receipt, video, stills): anything that does not parse is left out, with a warning.
+const json = (s) => { if (!s) return undefined; try { return JSON.parse(s); } catch (e) { console.warn('craft-library: not JSON', s); return undefined; } };
+
+// the thermal receipt fills the tag: a block, 100% wide and 640px tall unless the page sizes it. It fires "receiptprinted"
+// when the paper is out and "receipttear" when it is torn off. receipt takes JSON ({ merchant, meta, lines, total, paid,
+// footer }); the words: label-tear, label-torn, label-again. autoplay="false" waits for a tap; el.print() prints again.
+define('thermal-receipt', (el, o) => {
+  css('craft-receipt-host', ':where(thermal-receipt){display:block;position:relative;width:100%;height:640px}');
+  const m = mountReceipt(el, { ...o, onPrinted: () => send(el, 'receiptprinted'), onTear: () => send(el, 'receipttear') });
+  el.print = m.print; el.tear = m.tear;
+  return m;
+}, (el) => ({
+  receipt: json(el.getAttribute('receipt')),
+  labels: { tear: el.getAttribute('label-tear') || undefined, torn: el.getAttribute('label-torn') || undefined, again: el.getAttribute('label-again') || undefined },
+  autoplay: el.getAttribute('autoplay') === 'false' ? false : undefined,
+  gyroscope: el.getAttribute('gyroscope') === 'false' ? false : undefined
+}));
+
 // the panorama fills the tag: a block, 100% wide and 640px tall unless the page sizes it. heading="…" is its title (a
 // title attribute would also show as a tooltip); video and stills take JSON. el.replay() plays the opening again.
-const json = (s) => { if (!s) return undefined; try { return JSON.parse(s); } catch (e) { console.warn('panorama-reel: not JSON', s); return undefined; } };
 define('panorama-reel', (el, o) => {
   css('craft-panorama-host', ':where(panorama-reel){display:block;position:relative;width:100%;height:640px}');
   const m = mountPanoramaReel(el, o);
@@ -146,4 +164,4 @@ define('token-wheel', (el, o) => {
   turned: el.hasAttribute('turned') && el.getAttribute('turned') !== 'false'
 }));
 
-export { mountLike, mountSave, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountPanoramaReel, mountMapPin, mountTokenWheel };
+export { mountLike, mountSave, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountReceipt, mountPanoramaReel, mountMapPin, mountTokenWheel };
