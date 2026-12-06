@@ -1,4 +1,4 @@
-// <glass-nav>, <like-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin> and <token-wheel>: the
+// <glass-nav>, <like-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <tumbler-lock>, <panorama-reel>, <map-pin> and <token-wheel>: the
 // pieces as HTML tags, for pages without React. They render into the page itself (no shadow root), so the glass can
 // blend with what is behind it.
 import { mountLike } from './like.js';
@@ -7,6 +7,7 @@ import { mountGlassNav } from './glassnav.js';
 import { mountIridescentCard } from './card-mount.js';
 import { mountPiggyBank } from './piggy-mount.js';
 import { mountThinking } from './thinking.js';
+import { mountTumbler } from './tumbler.js';
 import { mountPanoramaReel } from './panorama-mount.js';
 import { mountMapPin } from './pin-mount.js';
 import { mountTokenWheel } from './tokens-mount.js';
@@ -86,6 +87,20 @@ const thinkingOptions = (el) => ({
 define('magic-sphere', thinkingTag('sphere'), thinkingOptions);
 define('sweep-sphere', thinkingTag('sweep'), thinkingOptions);
 
+// the tumbler: a password field whose meter is a lock. label and placeholder are its words; sound="false" keeps it
+// silent. It fires "change" with e.detail { value, open } on every keystroke and when the lock opens or closes, and
+// "tumbleropen" / "tumblerclose". el.value reads the password.
+define('tumbler-lock', (el, o) => {
+  css('craft-tumbler-host', ':where(tumbler-lock){display:block;max-width:100%}');
+  const m = mountTumbler(el, { ...o, onChange: (value, open) => { el.toggleAttribute('open', open); send(el, 'change', { value, open }); }, onOpen: () => send(el, 'tumbleropen'), onClose: () => send(el, 'tumblerclose') });
+  Object.defineProperty(el, 'value', { configurable: true, get: () => m.value, set: (v) => m.set(v) });
+  return m;
+}, (el) => ({
+  label: el.getAttribute('label') || undefined,
+  placeholder: el.getAttribute('placeholder') ?? undefined,
+  sound: el.getAttribute('sound') === 'false' ? false : undefined
+}));
+
 // the panorama fills the tag: a block, 100% wide and 640px tall unless the page sizes it. heading="…" is its title (a
 // title attribute would also show as a tooltip); video and stills take JSON. el.replay() plays the opening again.
 const json = (s) => { if (!s) return undefined; try { return JSON.parse(s); } catch (e) { console.warn('panorama-reel: not JSON', s); return undefined; } };
@@ -137,4 +152,4 @@ define('token-wheel', (el, o) => {
   turned: el.hasAttribute('turned') && el.getAttribute('turned') !== 'false'
 }));
 
-export { mountLike, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountPanoramaReel, mountMapPin, mountTokenWheel };
+export { mountLike, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountTumbler, mountPanoramaReel, mountMapPin, mountTokenWheel };

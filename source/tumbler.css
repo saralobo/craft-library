@@ -1,0 +1,92 @@
+/* Tumbler · Sara Lobo Library
+   A password field whose strength meter is a pin tumbler lock, drawn in section. This file lays out the card: the
+   label, the field, the lock's canvas (drawn by tumbler.js) and the rules under the pins. Pairs with tumbler.js. */
+
+.tmb {
+  --tmb-bg: #121214;                    /* the card */
+  --tmb-field: #1c1d20;                 /* the input */
+  --tmb-fg: #f4f3ef;                    /* text */
+  --tmb-dim: rgba(244, 243, 239, .38);  /* a rule not met yet */
+  --tmb-x0: 68px;                       /* where the lock's pins start, set by tumbler.js */
+  --tmb-x1: 24px;                       /* and how far from the right edge they end */
+  position: relative;
+  box-sizing: border-box;
+  width: 360px;
+  max-width: 100%;
+  padding: 24px 0 22px;
+  border-radius: 24px;
+  background: var(--tmb-bg);
+  color: var(--tmb-fg);
+  font: 400 15px/20px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -.01em;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.tmb *, .tmb *::before, .tmb *::after { box-sizing: border-box; }
+
+.tmb-label {
+  display: block;
+  margin: 0 24px 10px;
+  font-weight: 600;
+}
+.tmb-input {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: calc(100% - 48px);
+  height: 48px;
+  margin: 0 24px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--tmb-field);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+  color: var(--tmb-fg);
+  font: inherit;
+  font-size: 16px;                      /* 16px keeps iOS from zooming in on focus */
+  letter-spacing: .04em;
+  caret-color: #f0cf86;
+  transition: box-shadow .25s cubic-bezier(.2, .8, .2, 1);
+}
+.tmb-input::placeholder { color: var(--tmb-dim); letter-spacing: -.01em; }
+.tmb-input:focus-visible { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+
+.tmb-lock {
+  position: relative;
+  height: 120px;
+  margin-top: 14px;
+}
+.tmb-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* one rule under each pin, in the same columns as the pins */
+.tmb-rules {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin: 6px var(--tmb-x1) 0 var(--tmb-x0);
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  color: var(--tmb-dim);
+}
+.tmb-rules li {
+  transition: color .35s cubic-bezier(.2, .8, .2, 1);
+  white-space: nowrap;
+}
+.tmb-rules li.is-set { color: var(--tmb-fg); }
+
+.tmb-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

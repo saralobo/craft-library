@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tumbler · Sara Lobo Library</title>
+<!-- A 9:16 stage for recording the Tumbler. It reads the piece's own files from source/, so it needs no build.
+     Open it from a local server at the repository's root (for example: npx serve .) and go to /demo/tumbler.html.
+     Keys (when the field isn't focused): T types a sample password, R clears it, H hides the hint. -->
+<link rel="stylesheet" href="../source/tumbler.css">
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; background: #050506; }
+  .stage { position: relative; width: min(100vw, calc(100vh * 9 / 16)); aspect-ratio: 9 / 16; background: #ececea; display: grid; place-items: center; overflow: hidden; }
+  .hint { position: absolute; bottom: 18px; left: 0; right: 0; margin: 0; text-align: center; font: 13px/1.4 -apple-system, system-ui, sans-serif; color: #8a8a86; }
+  .rec .hint { display: none; }
+</style>
+</head>
+<body>
+<div class="stage"><div id="lock"></div><p class="hint">Type a password · T types one · R clears · H hides this line</p></div>
+<script src="../source/tumbler.js"></script>
+<script>
+  var lock = window.tumbler(document.getElementById('lock'), {});
+  addEventListener('keydown', function (e) {
+    if (document.activeElement === lock.input) return;
+    if (e.key === 't' || e.key === 'T') lock.type('sea7Glass!');
+    if (e.key === 'r' || e.key === 'R') lock.set('');
+    if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('rec');
+  });
+</script>
+</body>
+</html>

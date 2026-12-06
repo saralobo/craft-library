@@ -1,0 +1,24 @@
+Add the Tumbler from Sara Lobo Library to my sign-up screen.
+
+Install:
+npm install craft-library
+
+Usage (React 18+):
+import { Tumbler } from 'craft-library';
+
+<Tumbler onChange={(value, open) => setPassword(value)} />   // setPassword: your own handler
+
+Plain HTML (no build step):
+<script src="https://cdn.jsdelivr.net/npm/craft-library@0/dist/craft.js"></script>
+<tumbler-lock></tumbler-lock>
+<!-- "change" event: e.detail { value, open }; el.value reads the password -->
+
+Props:
+- onChange(value, open): every keystroke, and when the lock opens or closes
+- onOpen(), onClose(): when the lock clicks open, and when it closes again
+- rules: [{ label, test(value) }], 2 to 6, one pin each; test returns true, false or 0–1. Default: 8+ chars, A–Z, 0–9, #?!
+- label, placeholder: the field's words
+- sound: false keeps it silent
+
+A password field whose strength meter is a pin tumbler lock, drawn in section. Typing slides a key into the lock; each rule met cuts the key under one pin until its gap sits on the shear line. With every pin set, the key turns the plug and the lock clicks open. Use it as it is, without restyling it or rebuilding the animation.
+Docs: https://www.npmjs.com/package/craft-library

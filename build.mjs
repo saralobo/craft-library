@@ -150,6 +150,19 @@ export function mountThinking(host, o = {}) {
 }
 `);
 
+// ---- tumbler: a password field with a pin tumbler lock for its meter, drawn on a canvas, with no dependencies
+out('tumbler.js', `// Tumbler · Craft Library, by Sara Lobo. tumbler.css and tumbler.js from the library, unchanged, around a mount.
+import { css } from './style.js';
+const CSS = ${JSON.stringify(read('tumbler.css'))};
+${engine(read('tumbler.js'))}
+// host: the element the card goes in. o: { label, placeholder, rules: [{ label, test(value) → true | false | 0–1 }],
+// sound (false: silent), onChange(value, open), onOpen(), onClose() }
+export function mountTumbler(host, o = {}) {
+  css('craft-tumbler', CSS);
+  return engine().tumbler(host, o);
+}
+`);
+
 // ---- panorama: a WebGL hero. The library's panorama.js is an ES module with no dependencies, so it goes in
 // unchanged. Its clip and pictures ship in dist/panorama/; for bundlers the mount reads them from jsDelivr at this exact
 // version (a bundler doesn't serve files out of node_modules), in craft.js from next to itself.
@@ -170,7 +183,7 @@ const cardFromCdn = { name: 'card-from-cdn', setup(b) {
   b.onResolve({ filter: /\/panorama-assets\.js$/ }, () => ({ path: fileURLToPath(new URL('./src/panorama-assets-cdn.js', import.meta.url)) }));
 } };
 await build({ entryPoints: [fileURLToPath(new URL('./dist/cdn.js', import.meta.url))], bundle: true, format: 'iife', target: 'es2020', outfile: fileURLToPath(new URL('./dist/craft.js', import.meta.url)), legalComments: 'none', plugins: [cardFromCdn], logLevel: 'error',
-  banner: { js: '/*! Sara Lobo Library · liquid glass nav bar, bursting heart, magnetic icon, iridescent card, glass piggy bank, magic sphere, sweep, panorama, map pin, token wheel · <glass-nav>, <like-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin>, <token-wheel> · https://saralobolibrary.com · MIT */' } });
+  banner: { js: '/*! Sara Lobo Library · liquid glass nav bar, bursting heart, magnetic icon, iridescent card, glass piggy bank, magic sphere, sweep, tumbler, panorama, map pin, token wheel · <glass-nav>, <like-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <tumbler-lock>, <panorama-reel>, <map-pin>, <token-wheel> · https://saralobolibrary.com · MIT */' } });
 // every file in dist/ starts with who made it, as a /*! comment: the kind minifiers and bundlers keep
 for (const f of readdirSync(new URL('./dist/', import.meta.url))) {
   if (!f.endsWith('.js')) continue;

@@ -1,6 +1,6 @@
 # Sara Lobo Library
 
-Interface pieces by [Sara Lobo](https://www.saralobodesign.com/), designed, tested and polished one detail at a time: a liquid glass nav bar, a bursting heart, a magnetic icon, an iridescent 3D card, a glass piggy bank, two "thinking" indicators, the Magic sphere and the Sweep, the Panorama, a hero for moving pictures, the Map pin, an address picker, and the Token wheel, an onboarding screen. Each one is the exact piece from the library, with its own CSS and motion, for React 18+ or plain HTML. The only dependency is three.js, for five of the 3D pieces, and it loads only when one of them is on the page.
+Interface pieces by [Sara Lobo](https://www.saralobodesign.com/), designed, tested and polished one detail at a time: a liquid glass nav bar, a bursting heart, a magnetic icon, an iridescent 3D card, a glass piggy bank, two "thinking" indicators, the Magic sphere and the Sweep, the Tumbler, a password field with a lock for a meter, the Panorama, a hero for moving pictures, the Map pin, an address picker, and the Token wheel, an onboarding screen. Each one is the exact piece from the library, with its own CSS and motion, for React 18+ or plain HTML. The only dependency is three.js, for five of the 3D pieces, and it loads only when one of them is on the page.
 
 ```bash
 npm install craft-library
@@ -203,6 +203,26 @@ import { MagicSphere, SweepSphere } from 'craft-library';
 
 Both are made for a dark background: the dots and the word are light. On a light one, set `--thinking-ink` (the dots and the light in the word) and `--thinking-dim` (the word at rest) on it or a parent. The element is a `role="status"`.
 
+## Tumbler
+
+A password field whose strength meter is a pin tumbler lock, drawn in section. The first key you type slides a key into the lock, and each rule the password meets cuts the key a little deeper under one pin, until that pin's gap sits on the shear line. With every pin set, the key turns the plug a quarter turn, the pins show their round ends, a light runs along the line and the lock clicks open. Break a rule and the plug turns back before that pin drops. A 360px card for a dark sign-up screen, on a phone or a computer.
+
+```jsx
+import { Tumbler } from 'craft-library';
+
+<Tumbler onChange={(value, open) => setPassword(value)} />
+```
+
+| Prop | | |
+|---|---|---|
+| `onChange` | `(value, open) => void` | Every keystroke, and when the lock opens or closes. |
+| `onOpen`, `onClose` | `() => void` | When the lock clicks open, and when it closes again. |
+| `rules` | `{ label, name, test }[]` | 2 to 6 rules, one pin each. `test(value)` returns `true`, `false` or a number from 0 to 1, which lifts the pin part of the way; `name` is what a screen reader hears. Default: 8+ chars (rising with each character), A–Z, 0–9 and #?!. |
+| `label`, `placeholder` | `string` | Default `"Create a password"` and `"At least 8 characters"`. |
+| `sound` | `boolean` | A faint tick as each pin sets and a metal click at the stop, made in the browser with no files. Default `true`. |
+
+The input is a real `<input type="password" autocomplete="new-password">` with a label, described by the list of rules; the opening is announced.
+
 ## Panorama
 
 <a href="https://saralobolibrary.com/panorama?ref=github"><img src="https://saralobolibrary.com/og/panorama.jpg" width="600" alt="Panorama, Sara Lobo Library"></a>
@@ -233,7 +253,7 @@ It is WebGL with no dependencies, so one per screen is best. Your clip and pictu
 
 ## Plain HTML
 
-One script registers ten tags. Same pieces, same props as attributes.
+One script registers eleven tags. Same pieces, same props as attributes.
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/craft-library@0/dist/craft.js"></script>
@@ -245,6 +265,7 @@ One script registers ten tags. Same pieces, same props as attributes.
 <piggy-bank></piggy-bank>                 <!-- "piggydone" event after each play; el.play() replays; 100% wide, 560px tall unless you size it -->
 <magic-sphere></magic-sphere>             <!-- label="Thinking" (default; label="" for the ball alone), size="32" -->
 <sweep-sphere></sweep-sphere>
+<tumbler-lock></tumbler-lock>             <!-- "change" event: e.detail { value, open }; "tumbleropen", "tumblerclose"; label, placeholder, sound="false"; el.value -->
 <panorama-reel heading="Lorem ipsum"></panorama-reel>  <!-- text, text-italic; video and stills as JSON; el.replay(); 100% wide, 640px tall unless you size it -->
 <map-pin></map-pin>                       <!-- "pinchange" and "pinconfirm" events: e.detail { address, neighbourhood, place }; label-title, label-confirm, label-confirmed; el.replay(); 100% wide, 560px tall unless you size it -->
 <token-wheel></token-wheel>               <!-- "tokenscontinue" event; label-eyebrow, label-title, label-cta, initials; frame="false", controls="false", turned; el.turn(true|false), el.replay(); 100% wide, 900px tall unless you size it -->
@@ -254,7 +275,7 @@ With a bundler and no React: `import 'craft-library/elements'`.
 
 ## Motion and access
 
-Every item is a real `<button>` with an accessible name; the nav marks the chosen one with `aria-current` and moves with the arrow keys. The card is a `role="button"` that Enter, Space and the arrow keys turn over; the piggy bank and the map pin's map are labelled images; the pin's address is announced as it changes and Confirm is a real button. With `prefers-reduced-motion`, the heart only changes colour, the nav only slides, the magnet stays still, the card swaps faces with a fade, with no entrance and no breathing, the piggy bank stays in place while the coins appear inside it and its eyes close, the thinking balls hold still and only breathe, the panorama skips its opening and starts settled, the map pin appears in place without its flight, and the token wheel starts formed and still. The token wheel's wheel is a `role="button"` that Enter and Space replay, its title is a heading and its round buttons are real buttons with names. The panorama's title is a heading; its screens and cursor are decorative.
+Every item is a real `<button>` with an accessible name; the nav marks the chosen one with `aria-current` and moves with the arrow keys. The card is a `role="button"` that Enter, Space and the arrow keys turn over; the piggy bank and the map pin's map are labelled images; the pin's address is announced as it changes and Confirm is a real button. With `prefers-reduced-motion`, the heart only changes colour, the nav only slides, the magnet stays still, the card swaps faces with a fade, with no entrance and no breathing, the piggy bank stays in place while the coins appear inside it and its eyes close, the thinking balls hold still and only breathe, the tumbler's pins and plug move without overshoot and the key is simply there, the panorama skips its opening and starts settled, the map pin appears in place without its flight, and the token wheel starts formed and still. The token wheel's wheel is a `role="button"` that Enter and Space replay, its title is a heading and its round buttons are real buttons with names. The panorama's title is a heading; its screens and cursor are decorative.
 
 MIT · [Sara Lobo Library](https://saralobolibrary.com)
 

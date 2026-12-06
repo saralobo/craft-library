@@ -7,6 +7,7 @@ import { mountGlassNav } from './glassnav.js';
 import { mountIridescentCard } from './card-mount.js';
 import { mountPiggyBank } from './piggy-mount.js';
 import { mountThinking } from './thinking.js';
+import { mountTumbler } from './tumbler.js';
 import { mountPanoramaReel } from './panorama-mount.js';
 import { mountMapPin } from './pin-mount.js';
 import { mountTokenWheel } from './tokens-mount.js';
@@ -93,6 +94,20 @@ function thinkingComponent(kind, name) {
 export const MagicSphere = thinkingComponent('sphere', 'MagicSphere');
 export const SweepSphere = thinkingComponent('sweep', 'SweepSphere');
 
+// The Tumbler: a password field whose strength meter is a pin tumbler lock. rules: [{ label, test(value) → true |
+// false | 0–1 }], 2 to 6 of them, one pin each (by default: 8+ chars, A–Z, 0–9, #?!). onChange(value, open)
+// on every keystroke and when the lock opens or closes. It is uncontrolled: read the value in onChange.
+export function Tumbler({ label, placeholder, rules, sound, onChange, onOpen, onClose, className, style }) {
+  const host = useRef(null), change = useLatest(onChange), opened = useLatest(onOpen), closed = useLatest(onClose);
+  const key = JSON.stringify([label, placeholder, sound, rules && rules.map((r) => r.label)]);
+  useEffect(() => {
+    const m = mountTumbler(host.current, { label, placeholder, rules, sound,
+      onChange: (v, o) => change.current && change.current(v, o), onOpen: () => opened.current && opened.current(), onClose: () => closed.current && closed.current() });
+    return () => m.destroy();
+  }, [key]);
+  return createElement('div', { ref: host, className, style: { maxWidth: '100%', ...style } });
+}
+
 // The Panorama fills the box it renders (100% wide and `height` tall, 640px by default): a hero for moving pictures.
 // With no `video` and no `stills` it shows the library's own clip and pictures; pass yours to make it your own (the
 // pictures must come from your site or one that allows CORS). replay: change it (a counter) to play the opening again.
@@ -139,4 +154,4 @@ export function TokenWheel({ height = 900, labels, frame, controls, autoplay, fo
   return createElement('div', { ref: host, className, style: { position: 'relative', width: '100%', height, ...style } });
 }
 
-export { mountLike, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountPanoramaReel, mountMapPin, mountTokenWheel };
+export { mountLike, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountTumbler, mountPanoramaReel, mountMapPin, mountTokenWheel };
