@@ -1,0 +1,146 @@
+/*! Record crate · Sara Lobo Library · https://saralobolibrary.com/crate · MIT */
+/* A record collection, browsed like a crate: the records stand in depth and tip forward as they pass. Play turns the
+   cover into the spinning record; the player's ground grows out of the cover and contracts into the mini player. It
+   fills the box it is given: the phone layout below 720px of width, the desktop one above (or the one you ask for). */
+.cr{--cr-bg:#0B0812;--cr-ink:#F4F0FA;--cr-mut:#A59DB8;--cr-hair:rgba(255,255,255,.07);--cr-acc:#FF3D8B;--cr-out:cubic-bezier(.22,1,.36,1);
+  --cr-font:'Figtree',-apple-system,BlinkMacSystemFont,'Inter','Helvetica Neue',system-ui,sans-serif;
+  position:relative;width:100%;height:100%;min-height:420px;overflow:hidden;display:flex;flex-direction:column;background:var(--cr-bg);color:var(--cr-ink);
+  font:15px/1.4 var(--cr-font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;user-select:none;-webkit-user-select:none}
+.cr *,.cr *::before,.cr *::after{box-sizing:border-box}
+.cr :where(button){font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cr :where(h3,p){margin:0}
+.cr img{-webkit-user-drag:none;user-select:none}
+.cr button:focus-visible{outline:1.5px solid var(--cr-ink);outline-offset:2px}
+.cr svg{display:block}
+
+/* the collection */
+.cr-browse{position:absolute;inset:0;display:flex;flex-direction:column}
+.cr-browse.cr-off{pointer-events:none}
+.cr-top{flex:none;display:flex;align-items:center;gap:12px;padding:6px 18px 0}
+.cr-desk .cr-top{padding:20px 28px 0}
+.cr-av{flex:none;width:32px;height:32px;border-radius:50%;background:#2A2238 center/cover}
+.cr-sp{flex:1}
+.cr-ico{display:flex;gap:18px;color:var(--cr-ink)}
+.cr-main{flex:1;min-height:0;display:flex;flex-direction:column}
+.cr-desk .cr-main{flex-direction:row;align-items:center;padding:0 40px 0 8px;gap:12px}
+.cr-scene{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab;perspective:950px}
+.cr-desk .cr-scene{flex:1.05;align-self:stretch}
+.cr-scene.cr-dragging{cursor:grabbing}
+.cr-scene:focus{outline:none}
+.cr-scene:focus-visible{outline:1.5px solid var(--cr-ink);outline-offset:-6px;border-radius:12px}
+.cr-world{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.cr-card{position:absolute;transform-origin:50% 100%;border-radius:4px;overflow:hidden;will-change:transform,opacity;cursor:pointer;pointer-events:auto;box-shadow:0 22px 40px -20px rgba(0,0,0,.95)}
+.cr-card.cr-lifted{visibility:hidden!important}
+.cr-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cr-card::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);pointer-events:none}
+.cr-sh{position:absolute;inset:0;background:#07040D;opacity:0;pointer-events:none}
+.cr-info{flex:none;padding:0 18px 8px}
+.cr-desk .cr-info{flex:1;min-width:0;padding:0}
+.cr-kind{display:none}
+.cr-desk .cr-kind{display:block;margin-bottom:8px;font:600 13px var(--cr-font);color:var(--cr-mut)}
+/* the caption turns with the crate: each line has two faces hinged at the bottom, the record in front tipping forward
+   and the next one standing up behind it */
+.cr-fl{display:grid;perspective:820px;perspective-origin:18% 50%;clip-path:inset(-.45em -60em -.4em -60em)}
+.cr-fl-f{grid-area:1/1;transform-origin:50% 100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;min-width:0}
+.cr-x{white-space:nowrap}
+.cr-fl-t{font:800 23px/1.15 var(--cr-font);letter-spacing:-.02em}
+.cr-desk .cr-fl-t{font-size:52px;line-height:1.05;letter-spacing:-.035em}
+.cr-fl-b{margin-top:8px}
+.cr-desk .cr-fl-b{margin-top:14px}
+.cr-fl-b .cr-fl-f{display:flex;align-items:center;gap:8px;font:700 13.5px var(--cr-font)}
+.cr-desk .cr-fl-b .cr-fl-f{font-size:14px}
+.cr-fl-b i{flex:none;width:22px;height:22px;border-radius:50%;background-size:cover;background-position:center}
+.cr-fl-m{margin-top:4px;font:500 12.5px var(--cr-font);color:var(--cr-mut)}
+.cr-desk .cr-fl-m{margin-top:6px;font-size:13.5px}
+.cr-act{display:flex;align-items:center;gap:20px;margin-top:12px;color:var(--cr-mut)}
+.cr-desk .cr-act{margin-top:26px;gap:24px}
+.cr-grow{flex:1}
+.cr-desk .cr-grow{display:none}
+.cr-desk .cr-play{order:-1}
+.cr-act button{display:grid;place-items:center}
+.cr-shuf{color:var(--cr-acc)}
+.cr-play{position:relative;width:50px;height:50px;border-radius:50%;background:var(--cr-acc);color:#140A1A;transition:transform .16s var(--cr-out),filter .2s ease}
+.cr-desk .cr-play{width:56px;height:56px}
+.cr-play:hover{filter:brightness(1.06)}
+.cr-play:active{transform:scale(.96)}
+
+/* the mini player (phone) and the now-playing bar (desktop) */
+.cr-mslot{flex:none;width:40px;height:40px}
+.cr-mtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cr-mt{display:grid;font:700 13.5px/1.25 var(--cr-font);white-space:nowrap}
+.cr-ma{display:grid;font:500 12px/1.25 var(--cr-font);color:rgba(244,240,250,.68);white-space:nowrap}
+.cr-mpp{position:relative;width:40px;height:40px;display:grid;place-items:center}
+.cr-mprog b{display:block;height:100%;background:#F4F0FA;transform-origin:0 50%;will-change:transform}
+.cr-mini{flex:none;position:relative;margin:2px 8px 0;height:56px;border-radius:9px;display:flex;align-items:center;gap:11px;padding:0 4px 0 8px;background:var(--cr-tint,#2A2040);overflow:hidden;cursor:pointer;isolation:isolate}
+.cr-wash{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.cr-mini .cr-heart{width:36px;height:40px;display:grid;place-items:center;color:rgba(244,240,250,.8)}
+.cr-mini .cr-mprog{position:absolute;left:8px;right:8px;bottom:0;height:2px;border-radius:1px;background:rgba(255,255,255,.2);overflow:hidden}
+.cr-tabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);padding:9px 0 28px}
+.cr-tabs span{display:flex;flex-direction:column;align-items:center;gap:4px;font:500 10.5px var(--cr-font);color:var(--cr-mut)}
+.cr-tabs .cr-on{color:var(--cr-ink)}
+.cr-nowbar{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:24px;height:78px;padding:0 22px;background:#08060D;border-top:1px solid var(--cr-hair)}
+.cr-nb-l{display:flex;align-items:center;gap:13px;min-width:0;cursor:pointer}
+.cr-nb-l .cr-mslot{width:52px;height:52px}
+.cr-nb-l .cr-heart{color:var(--cr-acc);display:grid;place-items:center;margin-left:4px}
+.cr-nb-c{display:flex;flex-direction:column;align-items:center;gap:6px;width:440px;max-width:100%}
+.cr-nb-btns{display:flex;align-items:center;gap:22px;color:var(--cr-mut)}
+.cr-nb-btns button{display:grid;place-items:center}
+.cr-nb-btns .cr-mpp{width:34px;height:34px;border-radius:50%;background:#F4F0FA;color:#0B0812}
+.cr-nb-prog{display:flex;align-items:center;gap:10px;width:100%;font:500 11px var(--cr-font);color:var(--cr-mut);font-variant-numeric:tabular-nums}
+.cr-nb-prog .cr-mprog{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+.cr-nb-r{justify-self:end;display:flex;align-items:center;gap:10px;color:var(--cr-mut)}
+.cr-nb-vol{width:96px;height:4px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+.cr-nb-vol b{display:block;width:62%;height:100%;background:#F4F0FA}
+
+/* the player */
+.cr-player{position:absolute;inset:0;display:flex;flex-direction:column;pointer-events:none;overflow:hidden;z-index:5}
+.cr-player.cr-on{pointer-events:auto}
+/* the player's ground: a sheet whose outline is set every frame (it grows out of the cover or the mini player and
+   contracts back into the mini player); the cover's light lies blurred on it, and the next cover floods it from the record */
+.cr-sheet{position:absolute;inset:0;visibility:hidden;background:var(--cr-bg);--cr-bgop:.3}
+.cr-bgl{position:absolute;inset:-15%;opacity:var(--cr-bgop)}
+.cr-bgl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(60px) saturate(1.15);will-change:transform}
+.cr-ptop{flex:none;position:relative;display:flex;align-items:center;justify-content:space-between;padding:4px 14px 0}
+.cr-desk .cr-ptop{padding:18px 24px 0}
+.cr-ptop button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--cr-ink);transition:background-color .2s ease}
+.cr-ptop button:hover{background:rgba(255,255,255,.08)}
+.cr-from{display:block;font:700 11.5px var(--cr-font);letter-spacing:.06em;text-transform:uppercase;color:var(--cr-mut)}
+.cr-from>span{display:block}
+.cr-pmain{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.cr-desk .cr-pmain{flex-direction:row;align-items:center;justify-content:center;gap:72px;padding:0 60px 30px}
+.cr-pslot{flex:none;align-self:center;width:var(--cr-d);height:var(--cr-d);margin-top:26px}
+.cr-desk .cr-pslot{margin:0}
+.cr-pside{flex:none;position:relative;padding:38px 26px 0}
+.cr-desk .cr-pside{width:340px;padding:0}
+.cr-pt{display:grid;font:800 22px/1.25 var(--cr-font);letter-spacing:-.015em;white-space:nowrap}
+.cr-desk .cr-pt{font-size:30px}
+.cr-pa{display:grid;margin-top:3px;font:500 15px/1.4 var(--cr-font);color:rgba(244,240,250,.62);white-space:nowrap}
+.cr-pbar{transform-origin:0 50%;margin-top:26px;height:4px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+.cr-pbar b{display:block;height:100%;background:#F4F0FA;transform-origin:0 50%;will-change:transform}
+.cr-ptimes{display:flex;justify-content:space-between;margin-top:9px;font:500 12px var(--cr-font);color:rgba(244,240,250,.55);font-variant-numeric:tabular-nums}
+.cr-pctl{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:0 2px}
+.cr-pctl button{color:var(--cr-ink);display:grid;place-items:center;transition:opacity .2s ease,transform .16s var(--cr-out)}
+.cr-pctl .cr-side{color:var(--cr-mut)}
+.cr-pctl .cr-side.cr-acc{color:var(--cr-acc)}
+.cr-pctl button:active{transform:scale(.94)}
+.cr-pctl button[disabled]{opacity:.35}
+.cr-pctl .cr-ppp{position:relative;width:64px;height:64px;border-radius:50%;background:#F4F0FA;color:#0B0812}
+/* the record: one object flown on springs from the cover to the player and into the mini player */
+.cr-disc{position:absolute;left:0;top:0;width:0;height:0;z-index:7;pointer-events:none}
+.cr-dx,.cr-dy{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.cr-ds{position:absolute;will-change:transform}
+.cr-dshadow{position:absolute;inset:4%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.7),rgba(0,0,0,0));opacity:0;will-change:opacity,transform}
+.cr-vinyl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cr-drot{position:absolute;inset:0;will-change:transform}
+.cr-dart{position:absolute;inset:0;overflow:hidden;will-change:transform,border-radius}
+.cr-dart img{width:100%;height:100%;object-fit:cover;display:block}
+.cr-dart.cr-next{clip-path:circle(0% at 50% 50%)}
+.cr-hole{position:absolute;left:50%;top:50%;width:2.6%;height:2.6%;margin:-1.3% 0 0 -1.3%;border-radius:50%;background:#0B0812;box-shadow:0 0 0 1px rgba(255,255,255,.22);opacity:0}
+
+/* text that changes rises through its line's mask; play and pause are one shape */
+.cr-mw{grid-area:1/1;white-space:pre}
+.cr-mw span{display:inline-block}
+.cr-morph{display:grid}
+.cr-rise{clip-path:inset(-.32em -60em -.3em -60em)}
+.cr-rise>*{translate:0 var(--cr-ry,0%)}
+.cr-ppm{display:block}

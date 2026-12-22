@@ -1,4 +1,4 @@
-// <glass-nav>, <like-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin>, <token-wheel> and the nine <winter-…> tags: the
+// <glass-nav>, <like-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin>, <token-wheel>, <thumbs-reaction>, <fold-orb>, <leporello-book>, <record-crate> and the nine <winter-…> tags: the
 // pieces as HTML tags, for pages without React. They render into the page itself (no shadow root), so the glass can
 // blend with what is behind it.
 import { mountLike } from './like.js';
@@ -11,6 +11,10 @@ import { mountPanoramaReel } from './panorama-mount.js';
 import { mountMapPin } from './pin-mount.js';
 import { mountTokenWheel } from './tokens-mount.js';
 import { mountWinter } from './winter-mount.js';
+import { mountThumbsReaction } from './joinha.js';
+import { mountFoldOrb } from './orb.js';
+import { mountLeporello } from './leporello.js';
+import { mountRecordCrate } from './crate.js';
 import { css } from './style.js';
 import { sign } from './sign.js';
 
@@ -21,7 +25,7 @@ function define(name, mount, options) {
   customElements.define(name, class extends HTMLElement {
     connectedCallback() {
       if (this.piece) return;                                    // moved, not new: it keeps its state
-      css('craft-hosts', 'like-button,magnetic-icon{display:inline-block;line-height:0;vertical-align:middle}');
+      css('craft-hosts', 'like-button,magnetic-icon,thumbs-reaction{display:inline-block;line-height:0;vertical-align:middle}fold-orb,leporello-book,record-crate{display:block}');
       this.piece = mount(this, options(this));
     }
   });
@@ -184,4 +188,103 @@ winter('tabs', 'value', ['tabs', 'label']);
 winter('bell', 'count', ['label']);
 winter('loader', null, ['text']);
 
-export { mountWinter, mountLike, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountPanoramaReel, mountMapPin, mountTokenWheel };
+// the thumbs: inline, in the text colour. size="24" (px) or any CSS length; value="up" or "down" starts it chosen, with
+// no animation. Each choice fires "change" with e.detail.value ("up", "down" or null). The names: label-up,
+// label-down, label. From code, el.set("up"), el.play("up") (the reaction again) and el.value
+define('thumbs-reaction', (el, o) => {
+  const m = mountThumbsReaction(el, o);
+  el.set = m.set; el.play = m.play;
+  Object.defineProperty(el, 'value', { configurable: true, get: () => m.value(), set: (v) => m.set(v) });
+  return m;
+}, (el) => ({
+  value: el.getAttribute('value') || undefined,
+  size: el.getAttribute('size') ? (isNaN(el.getAttribute('size')) ? el.getAttribute('size') : +el.getAttribute('size')) : undefined,
+  labels: { up: el.getAttribute('label-up') || undefined, down: el.getAttribute('label-down') || undefined },
+  label: el.getAttribute('label') || undefined,
+  onChange: (value) => send(el, 'change', { value })
+}));
+
+// the orb: a block, 100% wide, height="420" (px) or any CSS length. tone="steel|mist|blue", state="idle|typing|listening|
+// thinking|speaking", follow="#field" (a selector: it watches that field's caret while it has focus), level="0.6"
+// (your own audio; leave it out for the built-in voice), mic (listening uses the microphone). Changing an attribute
+// moves it; from code, el.state = "thinking", el.tone = "mist", el.level = 0.6 (null: the built-in voice), el.pulse()
+// (one keystroke), el.lookAt(clientX, clientY) (null: stop), el.follow(field). controls adds its dashboard (the tones
+// and the states; labels='{"states":{"idle":"…"}}' renames them); each choice there fires "change" with
+// e.detail { tone, state } and moves the attributes with it
+define('fold-orb', (el, o) => {
+  const m = mountFoldOrb(el, o), num = (v) => v == null || v === '' ? null : +v;
+  const sel = el.getAttribute('follow');
+  if (sel && !o.follow) { const f = () => m.follow(document.querySelector(sel)); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f, { once: true }); else f(); }
+  el.pulse = m.pulse; el.lookAt = m.lookAt; el.follow = m.follow;
+  el.addEventListener('orbchange', (e) => {
+    if (e.target === el) return;
+    e.stopPropagation();
+    if (el.getAttribute('tone') !== e.detail.tone) el.setAttribute('tone', e.detail.tone);
+    if (el.getAttribute('state') !== e.detail.state) el.setAttribute('state', e.detail.state);
+    send(el, 'change', e.detail);
+  });
+  Object.defineProperty(el, 'state', { configurable: true, get: () => el.getAttribute('state') || 'idle', set: (v) => el.setAttribute('state', v) });
+  Object.defineProperty(el, 'tone', { configurable: true, get: () => el.getAttribute('tone') || 'steel', set: (v) => el.setAttribute('tone', v) });
+  Object.defineProperty(el, 'level', { configurable: true, get: () => num(el.getAttribute('level')), set: (v) => { if (v == null) el.removeAttribute('level'); else el.setAttribute('level', v); } });
+  new MutationObserver((list) => list.forEach((r) => {
+    if (r.attributeName === 'state') m.set(el.getAttribute('state') || 'idle');
+    else if (r.attributeName === 'tone') m.tone(el.getAttribute('tone') || 'steel');
+    else if (r.attributeName === 'level') m.level(num(el.getAttribute('level')));
+    else if (r.attributeName === 'height') m.height(el.getAttribute('height'));
+  })).observe(el, { attributes: true, attributeFilter: ['state', 'tone', 'level', 'height'] });
+  return m;
+}, (el) => ({
+  tone: el.getAttribute('tone') || undefined,
+  state: el.getAttribute('state') || undefined,
+  height: el.getAttribute('height') || undefined,
+  level: el.hasAttribute('level') && el.getAttribute('level') !== '' ? +el.getAttribute('level') : undefined,
+  mic: el.hasAttribute('mic') && el.getAttribute('mic') !== 'false',
+  label: el.getAttribute('label') || undefined,
+  controls: el.hasAttribute('controls') && el.getAttribute('controls') !== 'false',
+  labels: (() => { try { return el.getAttribute('labels') ? JSON.parse(el.getAttribute('labels')) : undefined; } catch (e) { return undefined; } })()
+}));
+
+// the leporello: a block, 100% wide; give it a height (style="height:560px" or height="560"). With no pages it shows the
+// library's own book. pages='[{"title":"…","text":"…","image":"a.jpg"}, …]' (JSON), kicker, heading, autoplay="false",
+// label-open, label-close. Events on the tag: leporellochange, leporelloopen, leporelloclose (e.detail.index). From
+// code: el.open(), el.close(), el.next(), el.prev(), el.go(i), el.play(), el.pause()
+define('leporello-book', (el, o) => {
+  const m = mountLeporello(el, o);
+  ['open', 'close', 'next', 'prev', 'go', 'play', 'pause'].forEach((k) => { el[k] = m[k]; });
+  return m;
+}, (el) => {
+  const a = (n) => el.getAttribute(n), json = (v) => { try { return v ? JSON.parse(v) : undefined; } catch (e) { return undefined; } };
+  return {
+    pages: json(a('pages')),
+    kicker: el.hasAttribute('kicker') ? a('kicker') : undefined,
+    title: el.hasAttribute('heading') ? a('heading') : undefined,
+    autoplay: a('autoplay') === 'false' ? false : undefined,
+    height: a('height') || undefined,
+    labels: { open: a('label-open') || undefined, close: a('label-close') || undefined }
+  };
+});
+
+// the record crate: a block, 100% wide; give it a height (style="height:640px" or height="640"; at least 420). With no
+// records it shows the library's own. records='[{"title":"…","artist":"…","year":"1986","cover":"a.jpg","track":"…","duration":240}, …]'
+// (JSON), layout="phone"|"desktop" (default: by its width), autoplay="false", playing, start="2", avatar, base. Events
+// on the tag: cratechange, crateopen, crateclose, crateplay, cratepause, crateskip (e.detail.index). From code:
+// el.open(i), el.close(), el.play(), el.pause(), el.toggle(), el.next(), el.prev(), el.go(i)
+define('record-crate', (el, o) => {
+  const m = mountRecordCrate(el, o);
+  ['open', 'close', 'play', 'pause', 'toggle', 'next', 'prev', 'go'].forEach((k) => { el[k] = m[k]; });
+  return m;
+}, (el) => {
+  const a = (n) => el.getAttribute(n), json = (v) => { try { return v ? JSON.parse(v) : undefined; } catch (e) { return undefined; } };
+  return {
+    records: json(a('records')),
+    layout: a('layout') || undefined,
+    autoplay: a('autoplay') === 'false' ? false : undefined,
+    playing: el.hasAttribute('playing') && a('playing') !== 'false' ? true : undefined,
+    start: a('start') != null && a('start') !== '' ? +a('start') : undefined,
+    avatar: a('avatar') || undefined,
+    base: a('base') || undefined,
+    height: a('height') || undefined
+  };
+});
+
+export { mountWinter, mountLike, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountPanoramaReel, mountMapPin, mountTokenWheel, mountThumbsReaction, mountFoldOrb, mountLeporello, mountRecordCrate };

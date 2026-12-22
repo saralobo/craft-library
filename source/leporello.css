@@ -1,0 +1,83 @@
+/*! Leporello · Sara Lobo Library · https://saralobolibrary.com/leporello · MIT */
+/* The brand book in a folded strip: it fills the box it is given and paints its own dark ground. Sizes follow the box
+   (container query units), so the same piece reads in a card, a section or a full screen. */
+.lep{--lep-ink:#EFE9DC;--lep-mut:#9A9384;--lep-ground:#141310;--lep-paper:#F1EDE5;--lep-ink2:#23241F;--lep-serif:'Cormorant Garamond','Instrument Serif',Georgia,'Times New Roman',serif;--lep-sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Helvetica Neue',system-ui,sans-serif;
+  position:relative;width:100%;height:100%;min-height:300px;overflow:hidden;display:flex;flex-direction:column;background:var(--lep-ground);color:var(--lep-ink);container-type:size;font-family:var(--lep-sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;user-select:none;-webkit-user-select:none}
+.lep *,.lep *::before,.lep *::after{box-sizing:border-box}
+.lep button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;margin:0;-webkit-tap-highlight-color:transparent}
+.lep img{-webkit-user-drag:none}
+/* the stage takes the light of the page in the middle */
+.lep-amb{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lep-amb i{position:absolute;inset:-12%;opacity:0;will-change:opacity}
+.lep-amb i.blur{filter:blur(48px) saturate(1.1)}
+.lep-amb::after{content:"";position:absolute;inset:0;background:radial-gradient(85% 75% at 50% 50%,rgba(20,19,16,.45),rgba(20,19,16,.86) 72%,#141310)}
+.lep-head,.lep-scene,.lep-cap{position:relative;z-index:1}
+.lep-head{flex:none;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.4cqh,10px);padding:clamp(16px,5cqh,30px) 24px 0;text-align:center}
+.lep-head small{font:600 clamp(10px,1.1cqw,12px)/1 var(--lep-serif);letter-spacing:.5em;padding-left:.5em;color:var(--lep-mut)}
+.lep-title{margin:0;font:300 clamp(28px,min(5cqw,10cqh),56px)/.95 var(--lep-serif);letter-spacing:-.012em;color:var(--lep-ink)}
+.lep-title em{font-style:italic;font-weight:300}
+.lep-cap{flex:none;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.4cqh,14px);padding:0 24px clamp(18px,5cqh,28px)}
+.lep-row{display:flex;align-items:baseline;gap:12px}
+.lep-num{display:grid;font:italic 400 clamp(14px,1.6cqw,17px) var(--lep-serif);color:var(--lep-mut)}
+.lep-name{display:grid;font:400 clamp(21px,2.7cqw,29px)/1.1 var(--lep-serif);letter-spacing:-.005em;white-space:nowrap}
+.lep-mw{grid-area:1/1;white-space:pre}
+.lep-mw span{display:inline-block}
+.lep-dots{position:relative;height:1px;overflow:hidden;flex:none}
+.lep-dt-row{position:absolute;left:0;top:0;display:flex;gap:6px}
+.lep-dt-row i{width:18px;height:1px;background:rgba(236,231,218,.16)}
+.lep-dots b{position:absolute;left:0;top:0;width:18px;height:1px;background:#ECE7DA;will-change:transform}
+/* the strip */
+.lep-scene{flex:1;min-height:0;overflow:hidden;perspective:1500px;touch-action:pan-y;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.lep-scene.lep-drag{cursor:grabbing}
+.lep-scene.lep-peek{cursor:none}
+.lep-scene:focus{outline:none}
+.lep-scene:focus-visible{outline:1px solid rgba(239,233,220,.3);outline-offset:-10px;border-radius:14px}
+.lep-world{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.lep-page{position:absolute;left:0;top:0;transform-origin:0 50%;background:#F3F0E9;overflow:hidden;cursor:pointer;pointer-events:auto;will-change:transform}
+.lep-page.lep-held{visibility:hidden!important}
+.lep-page::before{content:"";position:absolute;inset:0;border-left:1px solid rgba(0,0,0,.08);pointer-events:none;z-index:2}
+.lep-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.lep-sh{position:absolute;inset:0;background:#0b0b09;opacity:0;pointer-events:none;z-index:3}
+.lep-plus{position:absolute;right:9px;bottom:9px;width:26px;height:26px;border-radius:50%;background:rgba(241,237,229,.94);color:#23241F;display:grid;place-items:center;opacity:0;transform:scale(.9);transition:opacity .3s cubic-bezier(.22,1,.36,1),transform .4s cubic-bezier(.22,1,.36,1);z-index:4;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+.lep-page.lep-center .lep-plus{opacity:1;transform:none}
+.lep-floor{position:absolute;left:12%;right:12%;height:46px;margin-top:-23px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,0));pointer-events:none}
+.lep-cur{position:absolute;left:0;top:0;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:var(--lep-paper);color:var(--lep-ink2);display:grid;place-items:center;font:600 10px var(--lep-sans);letter-spacing:.18em;padding-left:.18em;text-transform:uppercase;opacity:0;scale:.8;pointer-events:none;z-index:5;transition:opacity .25s cubic-bezier(.22,1,.36,1),scale .45s cubic-bezier(.22,1,.36,1);box-shadow:0 12px 30px -12px rgba(0,0,0,.7);will-change:transform}
+.lep-cur.lep-on{opacity:1;scale:1}
+/* pages drawn in type (the demo's cover, palette and specimen) scale with the page */
+.lep-cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#5E6442;color:#F2EEE3}
+.lep-cover b{font:400 calc(var(--lep-pw) * .2)/1 var(--lep-serif);letter-spacing:.14em;padding-left:.14em}
+.lep-pal{position:absolute;inset:0;display:grid;grid-template-rows:1.3fr 1fr 1fr 1fr}
+.lep-pal div{display:flex;align-items:flex-end;padding:7% 9%;font:400 calc(var(--lep-pw) * .085)/1.1 var(--lep-serif)}
+.lep-type{position:absolute;inset:0;padding:11% 10%;display:flex;flex-direction:column;justify-content:flex-end;color:#24251F;background:#EDE8DE}
+.lep-type b{font:300 calc(var(--lep-pw) * .62)/.85 var(--lep-serif)}
+/* the page of its own */
+.lep-od{position:absolute;inset:0;z-index:6;pointer-events:none}
+.lep-od.lep-on{pointer-events:auto}
+.lep-od-bg{position:absolute;inset:0;background:var(--lep-paper);opacity:0}
+.lep-od-media{position:absolute;left:0;top:0;overflow:hidden;visibility:hidden;background:#F3F0E9}
+.lep-od-media>div{position:absolute;inset:0}
+.lep-od-text{position:absolute;left:calc(58% + 7cqw);right:6cqw;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;color:var(--lep-ink2);user-select:text;-webkit-user-select:text}
+.lep-od-text>*{opacity:0;transform:translateY(8px);transition:opacity .16s ease,transform .16s ease}
+.lep-od.lep-ui .lep-od-text>*{opacity:1;transform:none;transition:opacity .55s cubic-bezier(.2,0,0,1),transform .55s cubic-bezier(.2,0,0,1)}
+.lep-od.lep-ui .lep-od-text>:nth-child(2){transition-delay:.06s}
+.lep-od.lep-ui .lep-od-text>:nth-child(3){transition-delay:.12s}
+.lep-od.lep-ui .lep-od-text>:nth-child(4){transition-delay:.18s}
+.lep-od-text.lep-swap>*{opacity:0!important;transform:translateY(6px)!important;transition:opacity .16s ease,transform .16s ease!important}
+.lep-od-k{font:500 11px var(--lep-sans);letter-spacing:.3em;color:#8C8778;font-variant-numeric:tabular-nums}
+.lep-od-text h4{margin:clamp(8px,2.6cqh,16px) 0 0;font:300 clamp(30px,min(4.8cqw,9.5cqh),54px)/1 var(--lep-serif);letter-spacing:-.012em}
+.lep-od-text p{margin:clamp(10px,3.4cqh,20px) 0 0;max-width:30ch;font:400 clamp(13px,1.35cqw,15px)/1.65 var(--lep-sans);color:#5C5B52}
+.lep-od-nav{margin-top:clamp(18px,6cqh,36px);display:flex;gap:10px}
+.lep-od-nav button{width:42px;height:42px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(35,36,31,.16);display:grid;place-items:center;color:var(--lep-ink2);transition:background-color .2s ease}
+.lep-od-nav button:hover{background:rgba(35,36,31,.06)}
+.lep .lep-od-x{position:absolute;top:18px;right:18px;width:42px;height:42px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(35,36,31,.16);color:var(--lep-ink2);display:grid;place-items:center;opacity:0;transition:opacity .2s ease}
+.lep-od.lep-ui .lep-od-x{opacity:1;transition:opacity .4s ease .1s}
+.lep button:focus-visible{outline:1.5px solid var(--lep-ink2);outline-offset:2px}
+/* a narrow box: the picture on top, the words under it */
+@container (max-width:599px){
+  .lep-od-text{left:22px;right:22px;top:calc(52% + 18px);bottom:20px;justify-content:flex-start}
+  .lep-od-nav{margin-top:auto}
+  .lep .lep-od-x{background:rgba(241,237,229,.92);box-shadow:0 2px 12px rgba(0,0,0,.14)}
+}
+@media (prefers-reduced-motion:reduce){
+  .lep-plus,.lep-cur,.lep-od-text>*,.lep-od-x{transition-duration:.01s!important}
+}

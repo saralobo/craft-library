@@ -168,6 +168,120 @@ const VERSION = JSON.parse(readFileSync(new URL('./package.json', import.meta.ur
 out('panorama-assets.js', `// where the Panorama's own clip and pictures are: jsDelivr, at this version of the package\nexport const ASSETS = 'https://cdn.jsdelivr.net/npm/craft-library@${VERSION}/dist/panorama/';\n`);
 cpSync(new URL('./source/panorama/', import.meta.url), new URL('./dist/panorama/', import.meta.url), { recursive: true });
 
+// ---- the Thumbs reaction
+out('joinha.js', `// Thumbs reaction (Joinha) · Craft Library, by Sara Lobo. joinha.css and joinha.js from the library, unchanged,
+// around a mount.
+import { css } from './style.js';
+const CSS = ${JSON.stringify(read('joinha.css'))};
+${engine(read('joinha.js'))}
+// host: the element the pair goes in. o: { value ('up', 'down' or null), size (px or any CSS length, default 24),
+// labels { up, down } (the buttons' names, default "Like" and "Dislike"), label (the group's name, default "Rate"),
+// onChange(value) }
+export function mountThumbsReaction(host, o = {}) {
+  css('craft-joinha', CSS);
+  const J = engine();
+  host.innerHTML = '<div class="joinha"></div>';
+  const el = host.firstChild;
+  if (o.size) el.style.setProperty('--joinha-size', typeof o.size === 'number' ? o.size + 'px' : String(o.size));
+  const m = J.joinha(el, { value: o.value, label: o.label, labels: o.labels, onchange: (v) => { if (o.onChange) o.onChange(v); } });
+  return { element: el, set: (v, animate) => m.set(v, animate), play: (v) => m.play(v), value: () => m.value(), destroy() { m.destroy(); host.innerHTML = ''; } };
+}
+`);
+
+// ---- the Fold orb
+out('orb.js', `// Fold orb (Dobra) · Craft Library, by Sara Lobo. orb.css and orb.js from the library, unchanged, around a mount.
+import { css } from './style.js';
+const CSS = ${JSON.stringify(read('orb.css'))};
+${engine(read('orb.js'))}
+// host: the element the orb fills. o: { tone ('steel', 'mist' or 'blue'), state ('idle', 'typing', 'listening',
+// 'thinking' or 'speaking'), height (px or any CSS length, default 420), follow (a text field, or a selector: the orb
+// watches its caret while it has focus), level (0–1 from your own audio; leave it out for the built-in voice),
+// mic (true: "listening" uses the microphone), label (its accessible name, default "AI assistant"), controls (true: its
+// dashboard inside it, the tones and the states; each choice there fires "orbchange" with detail { tone, state }),
+// labels ({ tones: { steel, mist, blue }, states: { idle, typing, listening, thinking, speaking } }) }
+export function mountFoldOrb(host, o = {}) {
+  css('craft-orb', CSS);
+  const E = engine();
+  host.innerHTML = '<div class="orb"></div>';
+  const el = host.firstChild;
+  const tall = (h) => { if (h != null && h !== '') el.style.setProperty('--orb-height', typeof h === 'number' || /^\\d+(\\.\\d+)?$/.test(h) ? h + 'px' : String(h)); };
+  const field = (f) => typeof f === 'string' ? document.querySelector(f) : f && 'current' in f ? f.current : f;
+  tall(o.height);
+  const m = E.orb(el, { tone: o.tone, state: o.state, follow: field(o.follow), level: o.level, mic: o.mic, label: o.label, controls: o.controls, labels: o.labels });
+  if (o.onChange) el.addEventListener('orbchange', (e) => o.onChange(e.detail));
+  return {
+    element: el, set: (s) => m.set(s), tone: (t) => m.tone(t), level: (v) => m.level(v), pulse: () => m.pulse(),
+    lookAt: (x, y) => m.lookAt(x, y), follow: (f) => m.follow(field(f)), height: tall,
+    destroy() { m.destroy(); host.innerHTML = ''; }
+  };
+}
+`);
+
+// ---- the Leporello, a brand book folded in CSS 3D; its own book (the Olea pictures) ships in dist/olea/
+out('leporello.js', `// Leporello · Craft Library, by Sara Lobo. leporello.css and leporello.js from the library, unchanged, around a mount.
+import { css } from './style.js';
+import { ASSETS } from './leporello-assets.js';
+const CSS = ${JSON.stringify(read('leporello.css'))};
+${engine(read('leporello.js'))}
+// host: the element it fills (give it a height). o: { pages: [{ title, text, image, html, ambient }] (leave it out for
+// the library's own Olea book), kicker, title, labels: { region, open, close, prev, next }, autoplay, period, page, fonts,
+// height (px or any CSS length; leave it out when the host has a height of its own), onChange, onOpen, onClose (index) }
+export function mountLeporello(host, o = {}) {
+  css('craft-leporello', CSS);
+  const E = engine();
+  const tall = (h) => { if (h != null && h !== '') host.style.height = typeof h === 'number' || /^\\d+(\\.\\d+)?$/.test(h) ? h + 'px' : String(h); };
+  tall(o.height);
+  const opts = {};
+  for (const k of ['pages', 'kicker', 'title', 'labels', 'autoplay', 'period', 'page', 'fonts']) if (o[k] !== undefined) opts[k] = o[k];
+  opts.base = o.pages ? (o.base || '') : ASSETS;
+  const on = [['leporellochange', o.onChange], ['leporelloopen', o.onOpen], ['leporelloclose', o.onClose]].filter((e) => e[1]);
+  const fns = on.map(([type, fn]) => { const f = (e) => fn(e.detail.index); host.addEventListener(type, f); return [type, f]; });
+  const m = E.leporello(host, opts);
+  return {
+    open: (i) => m.open(i), close: () => m.close(), next: () => m.next(), prev: () => m.prev(), go: (i) => m.go(i),
+    play: () => m.play(), pause: () => m.pause(), height: tall,
+    get index() { return m.index; }, get isOpen() { return m.isOpen; },
+    destroy() { fns.forEach(([type, f]) => host.removeEventListener(type, f)); m.destroy(); host.innerHTML = ''; }
+  };
+}
+`);
+
+// ---- the Record crate, a music library; its own covers ship in dist/records/
+out('crate.js', `// Record crate · Craft Library, by Sara Lobo. crate.css and crate.js from the library, unchanged, around a mount.
+import { css } from './style.js';
+import { ASSETS } from './crate-assets.js';
+const CSS = ${JSON.stringify(read('crate.css'))};
+${engine(read('crate.js'))}
+// host: the element it fills (give it a height of at least 420 px). o: { records: [{ title, artist, year, cover, track,
+// duration, songs, tint }] (leave it out for the library's own records), layout ('auto' | 'phone' | 'desktop'),
+// autoplay, playing, start, avatar, labels, fonts, base (where your covers are, when their addresses are relative),
+// height (px or any CSS length; leave it out when the host has a height of its own), onChange, onOpen, onClose, onPlay,
+// onPause, onSkip (index) }
+export function mountRecordCrate(host, o = {}) {
+  css('craft-crate', CSS);
+  const E = engine();
+  const tall = (h) => { if (h != null && h !== '') host.style.height = typeof h === 'number' || /^\\d+(\\.\\d+)?$/.test(h) ? h + 'px' : String(h); };
+  tall(o.height);
+  const opts = { assets: ASSETS, base: o.base || '' };
+  for (const k of ['records', 'layout', 'autoplay', 'playing', 'start', 'avatar', 'labels', 'fonts']) if (o[k] !== undefined) opts[k] = o[k];
+  const on = [['cratechange', o.onChange], ['crateopen', o.onOpen], ['crateclose', o.onClose], ['crateplay', o.onPlay], ['cratepause', o.onPause], ['crateskip', o.onSkip]].filter((e) => e[1]);
+  const fns = on.map(([type, fn]) => { const f = (e) => fn(e.detail.index); host.addEventListener(type, f); return [type, f]; });
+  const m = E.crate(host, opts);
+  return {
+    open: (i) => m.open(i), close: () => m.close(), play: () => m.play(), pause: () => m.pause(), toggle: () => m.toggle(),
+    next: () => m.next(), prev: () => m.prev(), go: (i) => m.go(i), height: tall,
+    get index() { return m.index; }, get playing() { return m.playing; }, get isOpen() { return m.isOpen; },
+    destroy() { fns.forEach(([type, f]) => host.removeEventListener(type, f)); m.destroy(); host.innerHTML = ''; }
+  };
+}
+`);
+
+// the Leporello's book and the record crate's covers, read like the Panorama's pictures: jsDelivr at this exact version for
+// bundlers, next to itself in craft.js
+out('leporello-assets.js', `// where the Leporello's own book is: jsDelivr, at this version of the package\nexport const ASSETS = 'https://cdn.jsdelivr.net/npm/craft-library@${VERSION}/dist/';\n`);
+out('crate-assets.js', `// where the record crate's own pictures are: jsDelivr, at this version of the package\nexport const ASSETS = 'https://cdn.jsdelivr.net/npm/craft-library@${VERSION}/dist/';\n`);
+for (const d of ['olea', 'records']) cpSync(new URL('./source/' + d + '/', import.meta.url), new URL('./dist/' + d + '/', import.meta.url), { recursive: true });
+
 // ---- the hand-written parts, then the one-file build for a <script> tag
 for (const f of ['style.js', 'sign.js', 'index.js', 'elements.js', 'cdn.js', 'card-mount.js', 'card-load.js', 'piggy-mount.js', 'piggy-load.js', 'panorama-mount.js', 'pin-mount.js', 'pin-load.js', 'tokens-mount.js', 'tokens-load.js', 'winter-mount.js', 'winter-load.js']) copyFileSync(new URL('./src/' + f, import.meta.url), new URL('./dist/' + f, import.meta.url));
 // in craft.js the card, the piggy bank, the map pin, the token wheel and the winter set come from card.cdn.js,
@@ -178,10 +292,12 @@ const cardFromCdn = { name: 'card-from-cdn', setup(b) {
   b.onResolve({ filter: /\/pin-load\.js$/ }, () => ({ path: fileURLToPath(new URL('./src/pin-load-cdn.js', import.meta.url)) }));
   b.onResolve({ filter: /\/tokens-load\.js$/ }, () => ({ path: fileURLToPath(new URL('./src/tokens-load-cdn.js', import.meta.url)) }));
   b.onResolve({ filter: /\/winter-load\.js$/ }, () => ({ path: fileURLToPath(new URL('./src/winter-load-cdn.js', import.meta.url)) }));
+  b.onResolve({ filter: /\/leporello-assets\.js$/ }, () => ({ path: fileURLToPath(new URL('./src/leporello-assets-cdn.js', import.meta.url)) }));
+  b.onResolve({ filter: /\/crate-assets\.js$/ }, () => ({ path: fileURLToPath(new URL('./src/crate-assets-cdn.js', import.meta.url)) }));
   b.onResolve({ filter: /\/panorama-assets\.js$/ }, () => ({ path: fileURLToPath(new URL('./src/panorama-assets-cdn.js', import.meta.url)) }));
 } };
 await build({ entryPoints: [fileURLToPath(new URL('./dist/cdn.js', import.meta.url))], bundle: true, format: 'iife', target: 'es2020', outfile: fileURLToPath(new URL('./dist/craft.js', import.meta.url)), legalComments: 'none', plugins: [cardFromCdn], logLevel: 'error',
-  banner: { js: '/*! Sara Lobo Library · liquid glass nav bar, bursting heart, magnetic icon, iridescent card, glass piggy bank, magic sphere, sweep, panorama, map pin, token wheel, winter set · <glass-nav>, <like-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin>, <token-wheel>, <winter-toggle>, <winter-slider>, <winter-radio>, <winter-checkbox>, <winter-button>, <winter-progress>, <winter-tabs>, <winter-bell>, <winter-loader> · https://saralobolibrary.com · MIT */' } });
+  banner: { js: '/*! Sara Lobo Library · liquid glass nav bar, bursting heart, magnetic icon, iridescent card, glass piggy bank, magic sphere, sweep, panorama, map pin, token wheel, thumbs reaction, fold orb, leporello, record crate, winter set · <glass-nav>, <like-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin>, <token-wheel>, <thumbs-reaction>, <fold-orb>, <leporello-book>, <record-crate>, <winter-toggle>, <winter-slider>, <winter-radio>, <winter-checkbox>, <winter-button>, <winter-progress>, <winter-tabs>, <winter-bell>, <winter-loader> · https://saralobolibrary.com · MIT */' } });
 // every file in dist/ starts with who made it, as a /*! comment: the kind minifiers and bundlers keep
 for (const f of readdirSync(new URL('./dist/', import.meta.url))) {
   if (!f.endsWith('.js')) continue;

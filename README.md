@@ -1,6 +1,6 @@
 # Sara Lobo Library
 
-Interface pieces by [Sara Lobo](https://www.saralobodesign.com/), designed, tested and polished one detail at a time: a liquid glass nav bar, a bursting heart, a magnetic icon, an iridescent 3D card, a glass piggy bank, two "thinking" indicators, the Magic sphere and the Sweep, the Panorama, a hero for moving pictures, the Map pin, an address picker, the Token wheel, an onboarding screen, and the Winter set, nine everyday controls for December. Each one is the exact piece from the library, with its own CSS and motion, for React 18+ or plain HTML. The only dependency is three.js, for the 3D pieces that need it, and it loads only when one of them is on the page.
+Interface pieces by [Sara Lobo](https://www.saralobodesign.com/), designed, tested and polished one detail at a time: a liquid glass nav bar, a bursting heart, a magnetic icon, an iridescent 3D card, a glass piggy bank, two "thinking" indicators, the Magic sphere and the Sweep, the Panorama, a hero for moving pictures, the Map pin, an address picker, the Token wheel, an onboarding screen, the Thumbs reaction, a like and a dislike with simulated physics, the Fold orb, an AI assistant orb that watches what you type, the Leporello, a brand book folded in CSS 3D, the Record crate, a music library whose player grows out of the cover, and the Winter set, nine everyday controls for December. Each one is the exact piece from the library, with its own CSS and motion, for React 18+ or plain HTML. The only dependency is three.js, for the 3D pieces that need it, and it loads only when one of them is on the page.
 
 ```bash
 npm install craft-library
@@ -181,6 +181,130 @@ import { TokenWheel } from 'craft-library';
 
 It is WebGL (three.js 0.169, which comes with the package and loads the first time it mounts), so one per screen is best. The screen is true black; put it on a dark page.
 
+## Thumbs reaction
+
+<a href="https://saralobolibrary.com/joinha?ref=npm"><img src="https://saralobolibrary.com/og/joinha.jpg" width="600" alt="Thumbs reaction, Sara Lobo Library"></a>
+
+[See it live and copy its prompt →](https://saralobolibrary.com/joinha?ref=npm)
+
+A thumbs up and a thumbs down drawn like Apple's symbols, 24px by default, in the text colour. Nothing is recorded: every frame is simulated. A tap on the up thumb opens a ring of dots from its middle and the thumb jumps, leaning back in the air, and lands upright on a soft silicone contact with one small hop, the tip landing a moment after the base. Hold it to charge: it crouches and trembles, and the jump and the ring grow. The down thumb only bows its head. A second tap clears; choosing one clears the other.
+
+```jsx
+import { ThumbsReaction } from 'craft-library';
+
+<ThumbsReaction onChange={(value) => saveRating(value)} />   // "up", "down" or null
+```
+
+| Prop | | |
+|---|---|---|
+| `value` | `"up"`, `"down"` or `null` | Sets it without the animation, and follows the prop when it changes. |
+| `onChange` | `(value) => void` | After every tap: `"up"`, `"down"` or `null`. |
+| `size` | `number` or CSS length | The icons. Default `24`. |
+| `labels` | `{ up, down }` | The buttons' accessible names. Default `"Like"`, `"Dislike"`. |
+| `label` | `string` | The group's name. Default `"Rate"`. |
+
+It takes the text colour: set `color` on it or its parent. The jump and the ring leave the icons' box, so keep room around it, with no `overflow: hidden` right next to it.
+
+## Fold orb
+
+<a href="https://saralobolibrary.com/orb?ref=npm"><img src="https://saralobolibrary.com/og/orb.jpg" width="600" alt="Fold orb, Sara Lobo Library"></a>
+
+[See it live and copy its prompt →](https://saralobolibrary.com/orb?ref=npm)
+
+An AI assistant orb that pays attention without a face, drawn by one WebGL shader (no dependencies): a glass sphere with two twisted folds of light inside, in three sibling tones that each paint their own ground. Typing, it sharpens and turns its fold and its rim toward the caret, and every key gives it a small push; listening and speaking, the voice ripples its folds; thinking, its folds turn faster and it defocuses into soft stripes of colour. Every motion runs on its own spring, so a change of state or tone never jumps.
+
+```jsx
+import { useRef, useState } from 'react';
+import { FoldOrb } from 'craft-library';
+
+const field = useRef(null);
+const [state, setState] = useState('idle');   // yours: "idle", "typing", "listening", "thinking" or "speaking"
+
+<FoldOrb tone="steel" state={state} height={420} follow={field} />
+<input ref={field} />
+
+// or as the library shows it, with its own dashboard: the tones and the states inside it
+<FoldOrb tone="blue" height={560} controls />
+```
+
+| Prop | | |
+|---|---|---|
+| `tone` | `"steel"`, `"mist"` or `"blue"` | Mid grey with a white glow, a light ground with clear glass, or night blue. Default `"steel"`. |
+| `state` | `"idle"`, `"typing"`, `"listening"`, `"thinking"`, `"speaking"` | Default `"idle"`. |
+| `height` | `number` or CSS length | It is 100% wide. Default `420`. |
+| `follow` | a ref, an element or a selector | A text field: while it has focus, the orb watches its caret and reacts to every key. |
+| `level` | `0`–`1` | Your own audio, for `"listening"` and `"speaking"`. Leave it out and a built-in voice drives them. |
+| `mic` | `boolean` | `"listening"` uses the microphone (it asks for permission). |
+| `label` | `string` | Its accessible name. Default `"AI assistant"`. |
+| `controls` | `boolean` | Its dashboard inside it: a glass bar with the three tones and the five states. |
+| `labels` | `{ tones, states }` | The dashboard's words, e.g. `{ states: { idle: "Ready" } }`. English by default. |
+| `onChange` | `({ tone, state }) => void` | Each choice made on the dashboard. |
+
+It paints its own ground in each tone, so give it a box: a hero area or the top of a chat screen. Each orb uses one WebGL context.
+
+## Leporello
+
+<a href="https://saralobolibrary.com/leporello?ref=npm"><img src="https://saralobolibrary.com/og/leporello.jpg" width="600" alt="Leporello, Sara Lobo Library"></a>
+
+[See it live and copy its prompt →](https://saralobolibrary.com/leporello?ref=npm)
+
+A brand book folded like a leporello, in CSS 3D with no dependencies: the pages fold against each other on alternate creases, flat in the middle and tighter towards the edges, each lit by the angle of its fold. The strip drifts on its own at a speed that breathes (slow with a page in the middle, quick between pages), stops under the pointer, and can be dragged or leafed with the arrow keys; the background takes the blurred light of the middle page. A click on the middle page grows it on four springs into a page of its own, with its title, text and arrows; the × or Esc puts it back where it came from.
+
+```jsx
+import { Leporello } from 'craft-library';
+
+<Leporello height={560} />   // the library's own book (Olea)
+
+<Leporello height={560} pages={[
+  { title: 'Cover', text: 'One line about it.', image: '/img/cover.jpg' },
+  // … four or more
+]} onOpen={(i) => console.log('opened', i)} />
+```
+
+| Prop | | |
+|---|---|---|
+| `height` | `number` or CSS length | It is 100% wide and paints its own dark ground. Default `560`. |
+| `pages` | `[{ title, text, image }]` | Four or more. Leave it out to show the library's own brand book (loaded from the CDN). Portrait pictures (3:4) fit best. |
+| `kicker`, `title` | `string` | The small word and the heading above the strip. Defaults `"OLEA"` and `"Brand <em>book</em>"`. |
+| `autoplay` | `boolean` | `false` keeps it still until someone drags it. Default `true`. |
+| `onChange`, `onOpen`, `onClose` | `(index) => void` | The page in the middle, a page opened, a page closed. |
+| `labels` | `{ open, close, prev, next, region }` | The "Open" disc's word and the buttons' names. |
+
+Made for desktop: give it a wide box, about 880×560 or more. The headings use Cormorant Garamond from Google Fonts (`fonts: false` in `mountLeporello` leaves it to you).
+
+## Record crate
+
+<a href="https://saralobolibrary.com/crate?ref=npm"><img src="https://saralobolibrary.com/og/crate.jpg" width="600" alt="Record crate, Sara Lobo Library"></a>
+
+[See it live and copy its prompt →](https://saralobolibrary.com/crate?ref=npm)
+
+A record collection browsed like a crate, with no dependencies. The records stand in depth and drift on their own; the one in front tips forward on a hinge as you drag or scroll, and its title, artist and year tip with it while the next record's stand up behind. Play turns the cover into the record itself: it flies to the player on three springs, rounds into a circle and shrinks into the label, uncovering the vinyl, while the player's ground grows out of the cover's square. Play and pause are one shape; the next track presses its label on and floods the backdrop from the record. Minimising contracts the ground into the mini player, bottom edge first, and the record keeps spinning in it. Nothing fades in; every change runs on springs and can be interrupted half-way.
+
+```jsx
+import { RecordCrate } from 'craft-library';
+
+<RecordCrate height={640} />   // the library's own records
+
+<RecordCrate height={640} records={[
+  { title: 'Midnight Drive', artist: 'Night Sail', year: '1986', cover: '/img/midnight.jpg', track: 'Highway 84', duration: 252 },
+  // … three or more
+]} onPlay={(i) => myPlayer.play(i)} onPause={() => myPlayer.pause()} />
+```
+
+| Prop | | |
+|---|---|---|
+| `height` | `number` or CSS length | It is 100% wide and paints its own dark ground. At least `420`; default `640`. |
+| `records` | `[{ title, artist, year, cover, track, duration, songs, tint }]` | Three or more. `cover`: a square picture. `track` and `duration` (seconds) are the song the player shows; `tint` colours the mini player. Leave it out for the library's own records (loaded from the CDN). |
+| `layout` | `'auto'`, `'phone'`, `'desktop'` | `auto` uses the phone layout below 720 px of width and the desktop one above. |
+| `autoplay` | `boolean` | `false` keeps the crate still until someone drags it. Default `true`. |
+| `playing` | `boolean` | Starts with the mini player playing. |
+| `start` | `number` | The record in front at first. Default `2`. |
+| `avatar` | URL | The picture at the top left. |
+| `onChange`, `onOpen`, `onClose`, `onPlay`, `onPause`, `onSkip` | `(index) => void` | The record in front, the player opened or minimised, playback started or paused, the track skipped. It plays no sound: hook your audio up to these. |
+| `labels` | `{ home, search, library, album, songs, playingFrom, play, pause, previous, next, … }` | Every word and button name (English by default). |
+
+The words use Figtree from Google Fonts (`fonts: false` in `mountRecordCrate` leaves it to you).
+
 ## Magic sphere and Sweep
 
 <a href="https://saralobolibrary.com/sphere?ref=npm"><img src="https://saralobolibrary.com/og/sphere.jpg" width="296" alt="Magic sphere, Sara Lobo Library"></a> <a href="https://saralobolibrary.com/sweep?ref=npm"><img src="https://saralobolibrary.com/og/sweep.jpg" width="296" alt="Sweep, Sara Lobo Library"></a>
@@ -270,7 +394,7 @@ All of them take `theme` (`"night"`, `"snow"` or `"classic"`, default `"night"`)
 
 ## Plain HTML
 
-One script registers nineteen tags. Same pieces, same props as attributes.
+One script registers twenty-three tags. Same pieces, same props as attributes.
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/craft-library@0/dist/craft.js"></script>
@@ -285,6 +409,10 @@ One script registers nineteen tags. Same pieces, same props as attributes.
 <panorama-reel heading="Lorem ipsum"></panorama-reel>  <!-- text, text-italic; video and stills as JSON; el.replay(); 100% wide, 640px tall unless you size it -->
 <map-pin></map-pin>                       <!-- "pinchange" and "pinconfirm" events: e.detail { address, neighbourhood, place }; label-title, label-confirm, label-confirmed; el.replay(); 100% wide, 560px tall unless you size it -->
 <token-wheel></token-wheel>               <!-- "tokenscontinue" event; label-eyebrow, label-title, label-cta, initials; frame="false", controls="false", turned; el.turn(true|false), el.replay(); 100% wide, 900px tall unless you size it -->
+<thumbs-reaction></thumbs-reaction>       <!-- "change" event: e.detail.value ("up", "down" or null); value, size="24", label-up, label-down; el.set(v), el.play("up") -->
+<fold-orb tone="steel" follow="#ask"></fold-orb>  <!-- tone steel|mist|blue, state idle|typing|listening|thinking|speaking (change the attribute or el.state), height="420", level="0.6", mic, controls (its dashboard; "change" event: e.detail { tone, state }); el.pulse(), el.lookAt(x, y) -->
+<leporello-book style="height:560px"></leporello-book>  <!-- "leporellochange", "leporelloopen", "leporelloclose" events: e.detail.index; pages as JSON, kicker, heading, autoplay="false"; el.open(), el.close(), el.next(), el.prev() -->
+<record-crate style="height:640px"></record-crate>  <!-- "cratechange", "crateopen", "crateclose", "crateplay", "cratepause", "crateskip" events: e.detail.index; records as JSON, layout="phone"|"desktop", autoplay="false", playing, start; el.open(), el.close(), el.play(), el.pause(), el.next(), el.prev() -->
 
 <!-- the winter set: theme="night | snow | classic", size; "winterchange" event: e.detail.value; el.set(value) -->
 <winter-toggle checked label="Snow mode"></winter-toggle>
@@ -302,7 +430,7 @@ With a bundler and no React: `import 'craft-library/elements'`.
 
 ## Motion and access
 
-Every item is a real `<button>` with an accessible name; the nav marks the chosen one with `aria-current` and moves with the arrow keys. The card is a `role="button"` that Enter, Space and the arrow keys turn over; the piggy bank and the map pin's map are labelled images; the pin's address is announced as it changes and Confirm is a real button. With `prefers-reduced-motion`, the heart only changes colour, the nav only slides, the magnet stays still, the card swaps faces with a fade, with no entrance and no breathing, the piggy bank stays in place while the coins appear inside it and its eyes close, the thinking balls hold still and only breathe, the panorama skips its opening and starts settled, the map pin appears in place without its flight, the token wheel starts formed and still, and the winter pieces change state without the springs or the falling snow. The winter pieces are real controls underneath (a switch, an input, a range, radios, a checkbox, buttons, tabs, a progress bar and a status), so forms, the keyboard and screen readers work as usual. The token wheel's wheel is a `role="button"` that Enter and Space replay, its title is a heading and its round buttons are real buttons with names. The panorama's title is a heading; its screens and cursor are decorative.
+Every item is a real `<button>` with an accessible name; the nav marks the chosen one with `aria-current` and moves with the arrow keys. The card is a `role="button"` that Enter, Space and the arrow keys turn over; the piggy bank and the map pin's map are labelled images; the pin's address is announced as it changes and Confirm is a real button. With `prefers-reduced-motion`, the heart only changes colour, the nav only slides, the magnet stays still, the card swaps faces with a fade, with no entrance and no breathing, the piggy bank stays in place while the coins appear inside it and its eyes close, the thinking balls hold still and only breathe, the panorama skips its opening and starts settled, the map pin appears in place without its flight, the token wheel starts formed and still, the thumbs only fill, the orb stops swaying and turns its folds slowly, the leporello stops drifting on its own and its page opens and closes in place, and the record crate stops drifting on its own and its changes become cuts, and the winter pieces change state without the springs or the falling snow. The token wheel's wheel is a `role="button"` that Enter and Space replay, its title is a heading and its round buttons are real buttons with names. The panorama's title is a heading; its screens and cursor are decorative. The thumbs are a group of two `<button aria-pressed>`, each with a name, and holding Enter or Space charges the jump like a press. The orb is a labelled image (`role="img"`). The leporello is a labelled region (`aria-roledescription="carousel"`): the arrow keys leaf through it, Enter opens the middle page, Esc closes it, and focus moves to its close button. The record crate's stack is a labelled region (`aria-roledescription="carousel"`): the arrow keys browse it, Enter plays the record in front and Esc minimises the player; every button has a name. The winter pieces are real controls underneath (a switch, an input, a range, radios, a checkbox, buttons, tabs, a progress bar and a status), so forms, the keyboard and screen readers work as usual.
 
 MIT · [Sara Lobo Library](https://saralobolibrary.com)
 

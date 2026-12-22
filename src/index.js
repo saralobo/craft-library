@@ -11,6 +11,10 @@ import { mountPanoramaReel } from './panorama-mount.js';
 import { mountMapPin } from './pin-mount.js';
 import { mountTokenWheel } from './tokens-mount.js';
 import { mountWinter } from './winter-mount.js';
+import { mountThumbsReaction } from './joinha.js';
+import { mountFoldOrb } from './orb.js';
+import { mountLeporello } from './leporello.js';
+import { mountRecordCrate } from './crate.js';
 import { sign } from './sign.js';
 
 sign();
@@ -173,4 +177,69 @@ export const WinterTabs = winterComponent('tabs', 'WinterTabs', 'value', ['tabs'
 export const WinterBell = winterComponent('bell', 'WinterBell', 'count', ['label']);
 export const WinterLoader = winterComponent('loader', 'WinterLoader', null, ['text']);
 
-export { mountWinter, mountLike, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountPanoramaReel, mountMapPin, mountTokenWheel };
+// A thumbs up and a thumbs down (24px by default, in the text colour). A tap on the up thumb opens a ring of dots and the
+// thumb jumps and lands on a soft contact; holding it charges a bigger jump. The down thumb only bows its head. value
+// sets it without the animation (and follows the prop when it changes); onChange reports every choice: "up", "down" or
+// null.
+export function ThumbsReaction({ value, size, labels, label, onChange, className, style }) {
+  const host = useRef(null), pair = useRef(null), change = useLatest(onChange);
+  const key = JSON.stringify([size, labels, label]);
+  useEffect(() => {
+    const m = pair.current = mountThumbsReaction(host.current, { value, size, labels, label, onChange: (v) => change.current && change.current(v) });
+    return () => { m.destroy(); pair.current = null; };
+  }, [key]);
+  useEffect(() => { const m = pair.current; if (m && value !== undefined && m.value() !== (value || null)) m.set(value); }, [value]);
+  return createElement('span', { ref: host, className, style: { ...HOST, ...style } });
+}
+
+// An AI assistant orb (WebGL, no dependencies), 100% wide and `height` tall, painting its own ground in one of three
+// tones. state moves it between "idle", "typing", "listening", "thinking" and "speaking" without a jump; follow (a ref,
+// an element or a selector) makes it watch that field's caret while it has focus; level (0–1) drives the voice states
+// from your own audio, or a built-in voice does. controls adds its dashboard inside it (the three tones and the five
+// states); onChange({ tone, state }) reports each choice made there.
+export function FoldOrb({ tone = 'steel', state = 'idle', height = 420, follow, level, mic = false, label, controls = false, labels, onChange, className, style }) {
+  const host = useRef(null), orb = useRef(null), change = useLatest(onChange);
+  const key = JSON.stringify([mic, label, controls, labels]);
+  useEffect(() => {
+    const m = orb.current = mountFoldOrb(host.current, { tone, state, height, follow, level, mic, label, controls, labels, onChange: (v) => change.current && change.current(v) });
+    return () => { m.destroy(); orb.current = null; };
+  }, [key]);
+  useEffect(() => { if (orb.current) orb.current.tone(tone); }, [tone]);
+  useEffect(() => { if (orb.current) orb.current.set(state); }, [state]);
+  useEffect(() => { if (orb.current) orb.current.level(level == null ? null : level); }, [level]);
+  useEffect(() => { if (orb.current) orb.current.height(height); }, [height]);
+  useEffect(() => { if (orb.current) orb.current.follow(follow); }, [follow, follow && follow.current]);
+  return createElement('div', { ref: host, className, style: { position: 'relative', width: '100%', ...style } });
+}
+
+// A brand book folded in a strip (CSS 3D), 100% wide and `height` tall, painting its own dark ground. With no pages it
+// shows the library's own book (the Olea brand book). The middle page opens into a page of its own on a click.
+export function Leporello({ pages, kicker, title, labels, autoplay = true, height = 560, onChange, onOpen, onClose, className, style }) {
+  const host = useRef(null), book = useRef(null), change = useLatest(onChange), open = useLatest(onOpen), close = useLatest(onClose);
+  const key = JSON.stringify([pages, kicker, title, labels, autoplay]);
+  useEffect(() => {
+    const m = book.current = mountLeporello(host.current, { pages, kicker, title, labels, autoplay, height,
+      onChange: (i) => change.current && change.current(i), onOpen: (i) => open.current && open.current(i), onClose: (i) => close.current && close.current(i) });
+    return () => { m.destroy(); book.current = null; };
+  }, [key]);
+  useEffect(() => { if (book.current) book.current.height(height); }, [height]);
+  return createElement('div', { ref: host, className, style: { position: 'relative', width: '100%', height: typeof height === 'number' ? height + 'px' : height, ...style } });
+}
+
+// A record collection browsed like a crate, with its player and mini player, 100% wide and `height` tall (at least 420).
+// With no records it shows the library's own. Play turns the cover into the spinning record; the player grows out of it.
+export function RecordCrate({ records, layout, autoplay = true, playing, start, avatar, labels, base, height = 640, onChange, onOpen, onClose, onPlay, onPause, onSkip, className, style }) {
+  const host = useRef(null), app = useRef(null);
+  const h = { change: useLatest(onChange), open: useLatest(onOpen), close: useLatest(onClose), play: useLatest(onPlay), pause: useLatest(onPause), skip: useLatest(onSkip) };
+  const key = JSON.stringify([records, layout, autoplay, playing, start, avatar, labels, base]);
+  useEffect(() => {
+    const call = (k) => (i) => h[k].current && h[k].current(i);
+    const m = app.current = mountRecordCrate(host.current, { records, layout, autoplay, playing, start, avatar, labels, base, height,
+      onChange: call('change'), onOpen: call('open'), onClose: call('close'), onPlay: call('play'), onPause: call('pause'), onSkip: call('skip') });
+    return () => { m.destroy(); app.current = null; };
+  }, [key]);
+  useEffect(() => { if (app.current) app.current.height(height); }, [height]);
+  return createElement('div', { ref: host, className, style: { position: 'relative', width: '100%', height: typeof height === 'number' ? height + 'px' : height, ...style } });
+}
+
+export { mountWinter, mountLike, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountPanoramaReel, mountMapPin, mountTokenWheel, mountThumbsReaction, mountFoldOrb, mountLeporello, mountRecordCrate };
