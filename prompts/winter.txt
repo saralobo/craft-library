@@ -4,10 +4,9 @@ Install:
 npm install craft-library
 
 Usage (React 18+):
-import { WinterToggle, WinterField, WinterSlider, WinterRadio, WinterCheckbox, WinterButton, WinterProgress, WinterTabs, WinterBell, WinterLoader } from 'craft-library';
+import { WinterToggle, WinterSlider, WinterRadio, WinterCheckbox, WinterButton, WinterProgress, WinterTabs, WinterBell, WinterLoader } from 'craft-library';
 
 <WinterToggle theme="night" checked={on} onChange={setOn} label="Snow mode" />
-<WinterField theme="snow" type="email" placeholder="Your email" value={email} onChange={setEmail} />
 <WinterSlider theme="classic" value={volume} onChange={setVolume} label="Volume" />
 <WinterRadio options={['Standard', 'Express', 'Pickup']} value={delivery} onChange={setDelivery} label="Delivery" />
 <WinterCheckbox text="Gift wrap" checked={gift} onChange={setGift} />
@@ -20,12 +19,12 @@ import { WinterToggle, WinterField, WinterSlider, WinterRadio, WinterCheckbox, W
 Plain HTML (no build step):
 <script src="https://cdn.jsdelivr.net/npm/craft-library@0/dist/craft.js"></script>
 <winter-toggle checked label="Snow mode"></winter-toggle>
-<winter-field type="email" placeholder="Your email" theme="snow"></winter-field>
-<!-- also winter-slider, winter-radio, winter-checkbox, winter-button, winter-progress, winter-tabs, winter-bell and winter-loader; a change fires "winterchange" with e.detail.value -->
+<winter-slider value="58" label="Volume"></winter-slider>
+<!-- also winter-radio, winter-checkbox, winter-button, winter-progress, winter-tabs, winter-bell and winter-loader; a change fires "winterchange" with e.detail.value -->
 
-Props of all ten:
+Props of all nine:
 - theme: "night" (default, for a dark ground), "snow" (for a light one) or "classic" (for deep red)
 - size: the piece's height, px or any CSS length
 
-Ten everyday controls for December in 3D (WebGL; the package brings three.js): a snow globe toggle that goes from night to day, a text field cut from ice where snow settles on the letters, a snowball slider, glass bauble radios, a cookie checkbox, a button that turns into a parcel (variant "gift") or Santa's sleigh (variant "sleigh"), a candy cane progress bar, tabs on a string of lights, a bell and an ice crystal loader. They are real form controls underneath. Use only the ones my app needs, in one theme, without restyling or rebuilding them.
+Nine everyday controls for December in 3D (WebGL; the package brings three.js): a snow globe toggle that goes from night to day, a snowball slider, glass bauble radios, a cookie checkbox, a button that turns into a parcel (variant "gift") or Santa's sleigh (variant "sleigh"), a candy cane progress bar, tabs on a string of lights, a bell and an ice crystal loader. They are real form controls underneath. Use only the ones my app needs, in one theme, without restyling or rebuilding them.
 Docs: https://www.npmjs.com/package/craft-library

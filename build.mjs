@@ -128,7 +128,7 @@ if (!TOKENS.includes(CARD_THREE)) throw new Error('tokens.js: the three.js impor
 out('tokens.cdn.js', TOKENS);
 out('tokens.js', TOKENS.replace(CARD_THREE, "import * as THREE from 'three';"));
 
-// ---- winter set: ten 3D pieces that share one renderer, a module each in source/winter. They go out as one file, twice:
+// ---- winter set: nine 3D pieces that share one renderer, a module each in source/winter. They go out as one file, twice:
 // winter.js for bundlers (the `three` dependency) and winter.cdn.js with three.js from jsDelivr
 const THREE_URL = CARD_THREE.match(/'(.+)'/)[1];
 if (!read('winter/core.js').includes(CARD_THREE)) throw new Error('winter/core.js: the three.js import moved');
@@ -181,7 +181,7 @@ const cardFromCdn = { name: 'card-from-cdn', setup(b) {
   b.onResolve({ filter: /\/panorama-assets\.js$/ }, () => ({ path: fileURLToPath(new URL('./src/panorama-assets-cdn.js', import.meta.url)) }));
 } };
 await build({ entryPoints: [fileURLToPath(new URL('./dist/cdn.js', import.meta.url))], bundle: true, format: 'iife', target: 'es2020', outfile: fileURLToPath(new URL('./dist/craft.js', import.meta.url)), legalComments: 'none', plugins: [cardFromCdn], logLevel: 'error',
-  banner: { js: '/*! Sara Lobo Library · liquid glass nav bar, bursting heart, magnetic icon, iridescent card, glass piggy bank, magic sphere, sweep, panorama, map pin, token wheel, winter set · <glass-nav>, <like-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin>, <token-wheel>, <winter-toggle>, <winter-field>, <winter-slider>, <winter-radio>, <winter-checkbox>, <winter-button>, <winter-progress>, <winter-tabs>, <winter-bell>, <winter-loader> · https://saralobolibrary.com · MIT */' } });
+  banner: { js: '/*! Sara Lobo Library · liquid glass nav bar, bursting heart, magnetic icon, iridescent card, glass piggy bank, magic sphere, sweep, panorama, map pin, token wheel, winter set · <glass-nav>, <like-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin>, <token-wheel>, <winter-toggle>, <winter-slider>, <winter-radio>, <winter-checkbox>, <winter-button>, <winter-progress>, <winter-tabs>, <winter-bell>, <winter-loader> · https://saralobolibrary.com · MIT */' } });
 // every file in dist/ starts with who made it, as a /*! comment: the kind minifiers and bundlers keep
 for (const f of readdirSync(new URL('./dist/', import.meta.url))) {
   if (!f.endsWith('.js')) continue;

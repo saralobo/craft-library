@@ -140,7 +140,7 @@ export function TokenWheel({ height = 900, labels, frame, controls, autoplay, fo
   return createElement('div', { ref: host, className, style: { position: 'relative', width: '100%', height, ...style } });
 }
 
-// The winter set: ten everyday pieces for December. theme: 'night', 'snow' or 'classic'. size: the piece's height, px or
+// The winter set: nine everyday pieces for December. theme: 'night', 'snow' or 'classic'. size: the piece's height, px or
 // any CSS length. The value prop (checked, value or count) moves the piece there; leave it out and use the default one to
 // let the piece keep its own. Changing the theme, or any other option, draws the piece again and keeps its value.
 // They load their 3D scene (three.js) the first time one mounts, and all of them share one WebGL context.
@@ -164,7 +164,6 @@ function winterComponent(kind, name, key, options, fluid) {
   return Winter;
 }
 export const WinterToggle = winterComponent('toggle', 'WinterToggle', 'checked', ['label', 'disabled']);
-export const WinterField = winterComponent('field', 'WinterField', 'value', ['type', 'placeholder', 'label', 'name', 'autocomplete', 'disabled'], true);
 export const WinterSlider = winterComponent('slider', 'WinterSlider', 'value', ['min', 'max', 'step', 'label', 'disabled'], true);
 export const WinterRadio = winterComponent('radio', 'WinterRadio', 'value', ['options', 'label', 'name']);
 export const WinterCheckbox = winterComponent('checkbox', 'WinterCheckbox', 'checked', ['text', 'label', 'name', 'disabled']);

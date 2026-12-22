@@ -1,11 +1,11 @@
-// Winter set: the mount around the library's ten December pieces (source/winter). winter.js, and three.js with it, loads
+// Winter set: the mount around the library's nine December pieces (source/winter). winter.js, and three.js with it, loads
 // only when one of them is mounted, so the other pieces stay light. All of them on a page share one WebGL context.
 import { loadWinter } from './winter-load.js';
 
 // what each piece is called inside winter.js, the option that holds its value, and the height it takes when `size` is
 // not given (the host keeps that height while the scene loads, so nothing jumps when it arrives)
 const KINDS = {
-  toggle: ['mountToggle', 'checked', 64], field: ['mountField', 'value', 60], slider: ['mountSlider', 'value', 44],
+  toggle: ['mountToggle', 'checked', 64], slider: ['mountSlider', 'value', 44],
   radio: ['mountRadio', 'value', 64], checkbox: ['mountCheckbox', 'checked', 40], button: ['mountButton', null, 56],
   progress: ['mountProgress', 'value', 28], tabs: ['mountTabs', 'value', 72], bell: ['mountBell', 'count', 56], loader: ['mountLoader', null, 40]
 };
@@ -34,7 +34,7 @@ export function mountWinter(kind, host, o = {}) {
     set(v) {
       value = v;
       if (!piece || !key || piece[key] === v) return;
-      if (kind === 'field') piece.value = v == null ? '' : v; else piece.set(v);
+      piece.set(v);
     },
     press: () => { if (piece && piece.press) piece.press(); },
     ring: () => { if (piece && piece.ring) piece.ring(); },

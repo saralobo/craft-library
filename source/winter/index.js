@@ -1,6 +1,5 @@
-/* Winter set · Sara Lobo Library (saralobolibrary.com): ten interface pieces for December, in three climates. */
+/* Winter set · Sara Lobo Library (saralobolibrary.com): nine interface pieces for December, in three climates. */
 export { mountToggle } from './toggle.js';
-export { mountField } from './field.js';
 export { mountSlider } from './slider.js';
 export { mountRadio } from './radio.js';
 export { mountCheckbox } from './checkbox.js';

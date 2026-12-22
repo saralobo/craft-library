@@ -1,4 +1,4 @@
-/* Winter set · Sara Lobo Library (saralobolibrary.com). What the ten pieces share: one WebGL renderer for all of them
+/* Winter set · Sara Lobo Library (saralobolibrary.com). What the nine pieces share: one WebGL renderer for all of them
    (each piece shows its frame on a 2D canvas of its own, so a page can hold as many as it likes), the light, the glass,
    the snow, the three climates (night, snow, classic) and the springs. three.js 0.169 is the only dependency. */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
@@ -268,54 +268,4 @@ export function fill(th, half, r, a = 1, z = -.9, c0 = th.back0, c1 = th.back1) 
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * (half + r) + .2, 2 * r + .2), flat(`uniform vec3 uA,uB,uW;uniform float uX,uI,uHalf,uR,uO,uK;void main(){vec2 q=vec2(max(abs(vP.x)-uHalf,0.),vP.y);float d=length(q)-uR;float a=smoothstep(.012,-.012,d)*uO;vec3 c=mix(uA,uB,smoothstep(.9,-1.,vP.y));c*=mix(1.,.6,smoothstep(-.4,0.,d));float g=vP.x-uX;float gk=uI*exp(-(g*g*uK+(vP.y+.75)*(vP.y+.75)*1.5));c=mix(c,uW*1.05,clamp(gk,0.,.92));gl_FragColor=vec4(pow(c,vec3(1./2.2))*a,a);}`,
     { uA: { value: c0 }, uB: { value: c1 }, uW: { value: th.warm }, uX: { value: 0 }, uI: { value: 0 }, uHalf: { value: half }, uR: { value: r }, uO: { value: a }, uK: { value: .12 } }));
   m.position.z = z; m.renderOrder = -5; return m;
-}
-
-// ─── Snow that lies on top of a pill (half: its straight part, radius 1). It is a height along the pill: flakes add to
-// it, a knock takes some away and that snow leaves as clumps, over the front edge
-export class Heap {
-  constructor(th, half, o = {}) {
-    this.th = th; this.half = half; this.n = Math.round(clamp((half + 1) * 44, 80, 420)); this.m = 15; this.full = o.full || .42; this.R = rng(o.seed || 5);
-    const n = this.n, m = this.m; this.H = new Float32Array(n + 1); this.goal = new Float32Array(n + 1); this.lip = new Float32Array(n + 1); this.V = new Float32Array(n + 1);
-    const s = (o.seed || 5) * 1.7; for (let i = 0; i <= n; i++) { const x = this.x(i), rho = this.rho(x), e = smooth(.3, .8, rho); this.goal[i] = this.full * e * (.72 + .2 * Math.sin(x * 1.5 + s) + .12 * Math.sin(x * 2.9 + s * 2) + .04 * Math.sin(x * 6.1 + s)); this.lip[i] = .74 + .17 * Math.sin(x * 1.15 + s * 1.3) + .13 * Math.sin(x * 2.6 + s) + .05 * Math.sin(x * 5.1 + s * 3); this.H[i] = this.goal[i] * (o.start == null ? 1 : o.start); }
-    const g = new THREE.BufferGeometry(), N = (n + 1) * (m + 1), I = []; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; I.push(a, a + 1, b, b, a + 1, b + 1); }
-    this.p = new THREE.Float32BufferAttribute(new Float32Array(N * 3), 3); this.s = new THREE.Float32BufferAttribute(new Float32Array(N), 1); g.setAttribute('position', this.p); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(N * 3), 3)); g.setAttribute('aS', this.s);
-    const col = new Float32Array(N * 3).fill(1), mat = new Float32Array(N * 2); for (let i = 0; i < N; i++) mat[i * 2] = 1; g.setAttribute('aCol', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('aMat', new THREE.Float32BufferAttribute(mat, 2)); g.setIndex(I);
-    this.mat = litMaterial(th, { reach: 2.2, grain: 6.5, side: THREE.DoubleSide }); this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false;
-    this.mask = new THREE.Mesh(capsule(half, .998, 30, 96, 2), new THREE.MeshBasicMaterial({ colorWrite: false })); this.mask.renderOrder = -9; // the pill itself, only as depth: thin snow ends where it meets it
-    this.bits = []; const B = this.B = 90; // clumps are drawn as shaded dots: cheap, and round at any size
-    const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(B * 3), 3)); bg.setAttribute('aS', new THREE.BufferAttribute(new Float32Array(B), 1)); bg.setAttribute('aA', new THREE.BufferAttribute(new Float32Array(B), 1));
-    this.dots = new THREE.Points(bg, new THREE.ShaderMaterial({ transparent: true, premultipliedAlpha: true, depthWrite: false, uniforms: { uPx: { value: 1 }, uSnow: { value: th.snow }, uSky: { value: th.sky }, uKey: { value: th.key.clone().multiplyScalar(th.keyI) }, uE: { value: th.expo } },
-      vertexShader: 'attribute float aS,aA;uniform float uPx;varying float vA,vS;void main(){vA=aA;vS=aS+position.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=max(1.5,aS*2.*uPx);}',
-      fragmentShader: NOISE + 'uniform vec3 uSnow,uSky,uKey;uniform float uE;varying float vA,vS;void main(){vec2 u=gl_PointCoord*2.-1.;u.y=-u.y;float w=vn(vec3(u*2.2,vS*9.))*.35;float r=length(u)+w;float a=smoothstep(1.,.86,r)*vA;vec3 n=normalize(vec3(u+(vn(vec3(u*5.,vS))-.5)*.5,sqrt(max(.05,1.-dot(u,u)))));float d=clamp((dot(n,normalize(vec3(-.45,.72,.62)))+.3)/1.3,0.,1.);vec3 c=uSnow*(uSky*(.35+.3*n.y)+uKey*d*d)*uE;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);gl_FragColor=vec4(pow(c,vec3(1./2.2))*a,a);}' })); this.dots.frustumCulled = false; this.dots.renderOrder = 5;
-    this.shape();
-  }
-  get level() { let a = 0, b = 0; for (let i = 0; i <= this.n; i++) { a += this.H[i]; b += this.goal[i]; } return clamp(a / (b || 1)); }
-  x(i) { return lerp(-(this.half + .97), this.half + .97, i / this.n); }
-  rho(x) { const a = Math.max(0, Math.abs(x) - this.half); return Math.sqrt(Math.max(0, 1 - a * a)); }
-  at(x) { return clamp(Math.round((x + this.half + .97) / (2 * (this.half + .97)) * this.n), 0, this.n); }
-  top(x) { return this.rho(x) + this.H[this.at(x)]; }
-  land(x, a = .02) { const i = this.at(x); for (let k = -5; k <= 5; k++) { const j = i + k; if (j >= 0 && j <= this.n) this.H[j] = Math.min(this.goal[j] * 1.12, this.H[j] + a * Math.exp(-k * k * .12)); } }
-  // a knock at x: snow within `w` leaves; push sends it sideways
-  knock(x, w = .5, k = .6, push = 0) {
-    let lost = 0; for (let i = 0; i <= this.n; i++) { const d = (this.x(i) - x) / w, t = this.H[i] * k * Math.exp(-d * d); this.H[i] -= t; lost += t; }
-    const c = Math.min(26, Math.round(lost * 1.1 + 2)); for (let i = 0; i < c && this.bits.length < this.B; i++) { const bx = clamp(x + (this.R() + this.R() - 1) * w * 1.1, -this.half - .8, this.half + .8), big = this.R(); this.bits.push({ x: bx, y: this.top(bx) - .1 - this.R() * .25, z: .75 + this.R() * .3, vx: (this.R() - .5) * .9 + push * (.5 + this.R()), vy: .3 + this.R() * 1.1, s: .025 + big * big * .1, t: 0 }); }
-  }
-  step(dt, grow = .1) {
-    const { H, goal, n } = this; let busy = this.bits.length > 0;
-    for (let i = 0; i <= n; i++) { const g = goal[i] - H[i]; if (g > .004) { H[i] += Math.min(g, grow * dt * goal[i] * (1 + .35 * Math.sin(i * .11))); busy = true; } }
-    for (let i = 1; i < n; i++) { const c = (H[i - 1] + H[i + 1]) / 2 - H[i]; H[i] += c * Math.min(.9, dt * 9); }
-    for (let i = this.bits.length - 1; i >= 0; i--) { const b = this.bits[i]; b.t += dt; b.vy -= 7.5 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.s *= 1 - dt * .35; if (b.t > 1.1) this.bits.splice(i, 1); }
-    const p = this.dots.geometry.attributes; for (let i = 0; i < this.B; i++) { const b = this.bits[i]; if (b) { p.position.setXYZ(i, b.x, b.y, b.z); p.aS.setX(i, b.s); p.aA.setX(i, 1 - smooth(.6, 1.1, b.t)); } else p.aA.setX(i, 0); } p.position.needsUpdate = p.aS.needsUpdate = p.aA.needsUpdate = true;
-    if (busy) this.shape(); return busy;
-  }
-  shape() {
-    const { n, m, H, lip, p, s, goal } = this; for (let i = 0; i <= n; i++) { const x = this.x(i), rho = this.rho(x), h = H[i], f = clamp(h / Math.max(.05, this.full * .5)), a0 = -.75, a1 = lerp(.12, lip[i], f) * smooth(.15, .7, rho) + .02;
-      for (let j = 0; j <= m; j++) { const u = j / m, a = lerp(a0, a1, u), k = Math.pow(Math.max(0, Math.sin(clamp(u * .94 + .06) * Math.PI)), .42), thick = h * k * lerp(1, .42, smooth(.25, 1.1, a)) - .035 * (1 - smooth(0, .09, h * k)), q = i * (m + 1) + j; p.setXYZ(q, x, Math.cos(a) * rho + thick * (.95 - .25 * u) - (u > .9 ? .015 : 0), Math.sin(a) * rho + thick * .62 * u + .01); s.setX(q, 0); } }
-    p.needsUpdate = s.needsUpdate = true; this.mesh.geometry.computeVertexNormals();
-  }
-}
-// light snow in the air above a piece; land(x, y) says whether a flake touched something
-export class Fall {
-  constructor(th, count, box, o = {}) { this.pts = flakes(count, th, o.size || .05); this.box = box; this.R = rng(count + 3); this.f = Array.from({ length: count }, () => ({ x: lerp(box[0], box[1], this.R()), y: lerp(box[2], box[3], this.R()), z: .3 + this.R() * .9, v: .28 + this.R() * .4, s: this.R() * 9 })); }
-  step(dt, t, px, k, land) { const [x0, x1, y0, y1] = this.box, a = this.pts.geometry.attributes; this.f.forEach((f, i) => { f.y -= f.v * dt; f.x += Math.sin(t * .9 + f.s) * .16 * dt; if (f.y < y0 || (land && land(f))) { f.y = y1; f.x = lerp(x0, x1, this.R()); } a.position.setXYZ(i, f.x, f.y, f.z); a.aA.setX(i, k * smooth(y1, y1 - .35, f.y) * smooth(y0, y0 + .4, f.y) * smooth(x0, x0 + .3, f.x) * smooth(x1, x1 - .3, f.x)); }); a.position.needsUpdate = a.aA.needsUpdate = true; this.pts.material.uniforms.uPx.value = px; }
 }

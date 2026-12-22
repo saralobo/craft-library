@@ -1,4 +1,4 @@
-// <glass-nav>, <like-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin>, <token-wheel> and the ten <winter-…> tags: the
+// <glass-nav>, <like-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin>, <token-wheel> and the nine <winter-…> tags: the
 // pieces as HTML tags, for pages without React. They render into the page itself (no shadow root), so the glass can
 // blend with what is behind it.
 import { mountLike } from './like.js';
@@ -138,7 +138,7 @@ define('token-wheel', (el, o) => {
   turned: el.hasAttribute('turned') && el.getAttribute('turned') !== 'false'
 }));
 
-// the winter set: <winter-toggle>, <winter-field>, <winter-slider>, <winter-radio>, <winter-checkbox>, <winter-button>,
+// the winter set: <winter-toggle>, <winter-slider>, <winter-radio>, <winter-checkbox>, <winter-button>,
 // <winter-progress>, <winter-tabs>, <winter-bell> and <winter-loader>. theme="night | snow | classic", size, and each
 // piece's own attributes; options and tabs are comma-separated. A change fires "winterchange" with e.detail.value (and
 // e.detail.index for the radio and the tabs); a click on the button and the bell is a plain click. Changing checked, value
@@ -147,12 +147,12 @@ const winter = (kind, key, options) => {
   const tag = 'winter-' + kind;
   if (typeof customElements === 'undefined' || customElements.get(tag)) return;
   const list = (s) => s.split(',').map((x) => x.trim());
-  const valueOf = (el) => (key === 'checked' ? el.hasAttribute('checked') : key && el.hasAttribute(key) ? (kind === 'field' || kind === 'radio' ? el.getAttribute(key) : +el.getAttribute(key)) : undefined);
+  const valueOf = (el) => (key === 'checked' ? el.hasAttribute('checked') : key && el.hasAttribute(key) ? (kind === 'radio' ? el.getAttribute(key) : +el.getAttribute(key)) : undefined);
   customElements.define(tag, class extends HTMLElement {
     static get observedAttributes() { return ['theme', 'size', 'disabled', ...(key ? [key] : [])]; }
     connectedCallback() {
       if (this.piece) return;                                    // moved, not new: it keeps its state
-      css('craft-winter-hosts', ':where(winter-toggle,winter-radio,winter-checkbox,winter-button,winter-bell,winter-loader){display:inline-block;vertical-align:middle}:where(winter-field,winter-slider,winter-progress,winter-tabs){display:block;width:100%}');
+      css('craft-winter-hosts', ':where(winter-toggle,winter-radio,winter-checkbox,winter-button,winter-bell,winter-loader){display:inline-block;vertical-align:middle}:where(winter-slider,winter-progress,winter-tabs){display:block;width:100%}');
       this.draw(valueOf(this));
     }
     draw(value) {
@@ -175,7 +175,6 @@ const winter = (kind, key, options) => {
   });
 };
 winter('toggle', 'checked', ['label', 'disabled']);
-winter('field', 'value', ['type', 'placeholder', 'label', 'name', 'autocomplete', 'disabled']);
 winter('slider', 'value', ['min', 'max', 'step', 'label', 'disabled']);
 winter('radio', 'value', ['options', 'label', 'name']);
 winter('checkbox', 'checked', ['text', 'label', 'name', 'disabled']);

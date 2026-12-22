@@ -1,7 +1,7 @@
 {
   "name": "craft-library",
   "version": "0.8.0",
-  "description": "Sara Lobo Library: a liquid glass nav bar, a bursting heart, a magnetic icon, an iridescent 3D card, a glass piggy bank, two thinking indicators (Magic sphere, Sweep), the Panorama hero, the Map pin address picker the Token wheel onboarding and a winter set of ten Christmas form controls, for React or plain HTML",
+  "description": "Sara Lobo Library: a liquid glass nav bar, a bursting heart, a magnetic icon, an iridescent 3D card, a glass piggy bank, two thinking indicators (Magic sphere, Sweep), the Panorama hero, the Map pin address picker the Token wheel onboarding and a winter set of nine Christmas form controls, for React or plain HTML",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",

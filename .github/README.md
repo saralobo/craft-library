@@ -1,6 +1,6 @@
 # Sara Lobo Library
 
-Interface pieces by [Sara Lobo](https://www.saralobodesign.com/), designed, tested and polished one detail at a time: a liquid glass nav bar, a bursting heart, a magnetic icon, an iridescent 3D card, a glass piggy bank, two "thinking" indicators, the Magic sphere and the Sweep, the Panorama, a hero for moving pictures, the Map pin, an address picker, the Token wheel, an onboarding screen, and the Winter set, ten everyday controls for December. Each one is the exact piece from the library, with its own CSS and motion, for React 18+ or plain HTML. The only dependency is three.js, for the 3D pieces that need it, and it loads only when one of them is on the page.
+Interface pieces by [Sara Lobo](https://www.saralobodesign.com/), designed, tested and polished one detail at a time: a liquid glass nav bar, a bursting heart, a magnetic icon, an iridescent 3D card, a glass piggy bank, two "thinking" indicators, the Magic sphere and the Sweep, the Panorama, a hero for moving pictures, the Map pin, an address picker, the Token wheel, an onboarding screen, and the Winter set, nine everyday controls for December. Each one is the exact piece from the library, with its own CSS and motion, for React 18+ or plain HTML. The only dependency is three.js, for the 3D pieces that need it, and it loads only when one of them is on the page.
 
 ```bash
 npm install craft-library
@@ -233,10 +233,9 @@ It is WebGL with no dependencies, so one per screen is best. Your clip and pictu
 
 ## Winter set
 
-Ten everyday controls for December, in 3D, each in three climates: `night` (dark glass and amber light), `snow` (a white morning) and `classic` (lacquered red and green, like an old toy).
+Nine everyday controls for December, in 3D, each in three climates: `night` (dark glass and amber light), `snow` (a white morning) and `classic` (lacquered red and green, like an old toy).
 
 - **Toggle**: a snow globe rolls across a valley. Off is night, with a moon and stars; on is broad day.
-- **Text field**: a block of ice with snow along the top. What you type shakes a little loose, and it settles on the letters.
 - **Slider**: you push a snowball. It grows, and the ground shows where it has passed.
 - **Radio**: glass baubles on threads. The chosen one lights up and swings.
 - **Checkbox**: a Christmas cookie, and the check is piped on in icing.
@@ -247,10 +246,9 @@ Ten everyday controls for December, in 3D, each in three climates: `night` (dark
 - **Loader**: an ice crystal that grows branch by branch, never the same twice.
 
 ```jsx
-import { WinterToggle, WinterField, WinterRadio, WinterTabs, WinterProgress } from 'craft-library';
+import { WinterToggle, WinterRadio, WinterTabs, WinterProgress } from 'craft-library';
 
 <WinterToggle theme="night" checked={on} onChange={setOn} label="Snow mode" />
-<WinterField theme="snow" type="email" placeholder="Your email" value={email} onChange={setEmail} />
 <WinterRadio options={['Standard', 'Express', 'Pickup']} value={delivery} onChange={setDelivery} label="Delivery" />
 <WinterTabs tabs={['Home', 'Gifts', 'Orders', 'You']} value={tab} onChange={(name, index) => setTab(index)} />
 <WinterProgress theme="classic" value={64} />
@@ -259,7 +257,6 @@ import { WinterToggle, WinterField, WinterRadio, WinterTabs, WinterProgress } fr
 | Component | Its own props |
 |---|---|
 | `WinterToggle` | `checked`, `defaultChecked`, `onChange(checked)`, `label`, `disabled` |
-| `WinterField` | `value`, `defaultValue`, `onChange(text)`, `type`, `placeholder`, `label`, `name`, `autocomplete`, `disabled` |
 | `WinterSlider` | `value`, `defaultValue`, `onChange(number)`, `min`, `max`, `step`, `label`, `disabled` |
 | `WinterRadio` | `options`, `value`, `defaultValue`, `onChange(option, index)`, `label`, `name` |
 | `WinterCheckbox` | `checked`, `defaultChecked`, `onChange(checked)`, `text`, `label`, `name`, `disabled` |
@@ -269,11 +266,11 @@ import { WinterToggle, WinterField, WinterRadio, WinterTabs, WinterProgress } fr
 | `WinterBell` | `count`, `onClick`, `label` |
 | `WinterLoader` | `text` (`""` for the crystal alone) |
 
-All of them take `theme` (`"night"`, `"snow"` or `"classic"`, default `"night"`) and `size`, the piece's height in px or any CSS length. The text uses your page's font. Put `night` on a dark ground, `snow` on a light one and `classic` on deep red. They are WebGL (three.js 0.169, which comes with the package and loads the first time one mounts) and share one context, so a whole form of them is fine. A piece at rest stops drawing, except the loader and the snow falling on the text field, and nothing draws off screen.
+All of them take `theme` (`"night"`, `"snow"` or `"classic"`, default `"night"`) and `size`, the piece's height in px or any CSS length. The text uses your page's font. Put `night` on a dark ground, `snow` on a light one and `classic` on deep red. They are WebGL (three.js 0.169, which comes with the package and loads the first time one mounts) and share one context, so a whole form of them is fine. A piece at rest stops drawing, except the loader, and nothing draws off screen.
 
 ## Plain HTML
 
-One script registers twenty tags. Same pieces, same props as attributes.
+One script registers nineteen tags. Same pieces, same props as attributes.
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/craft-library@0/dist/craft.js"></script>
@@ -291,7 +288,6 @@ One script registers twenty tags. Same pieces, same props as attributes.
 
 <!-- the winter set: theme="night | snow | classic", size; "winterchange" event: e.detail.value; el.set(value) -->
 <winter-toggle checked label="Snow mode"></winter-toggle>
-<winter-field type="email" placeholder="Your email" theme="snow"></winter-field>
 <winter-slider value="58" label="Volume" theme="classic"></winter-slider>
 <winter-radio options="Standard, Express, Pickup" value="Express" label="Delivery"></winter-radio>
 <winter-checkbox text="Gift wrap" checked></winter-checkbox>
