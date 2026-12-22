@@ -235,12 +235,12 @@ It is WebGL with no dependencies, so one per screen is best. Your clip and pictu
 
 Ten everyday controls for December, in 3D, each in three climates: `night` (dark glass and amber light), `snow` (a white morning) and `classic` (lacquered red and green, like an old toy).
 
-- **Toggle**: the knob is a snow globe. It rolls across the hills and the house inside lights up.
-- **Text field**: snow settles along the top and falls as you type.
-- **Slider**: you push a snowball. It grows and leaves its track open behind it.
+- **Toggle**: a snow globe rolls across a valley. Off is night, with a moon and stars; on is broad day.
+- **Text field**: a block of ice with snow along the top. What you type shakes a little loose, and it settles on the letters.
+- **Slider**: you push a snowball. It grows, and the ground shows where it has passed.
 - **Radio**: glass baubles on threads. The chosen one lights up and swings.
-- **Checkbox**: a wrapped box, and the ribbon ties itself into the check.
-- **Button**: snow on top that slides off at the press.
+- **Checkbox**: a Christmas cookie, and the check is piped on in icing.
+- **Button**: two of them. `gift` folds itself into a parcel with a bow; `sleigh` turns into Santa's sleigh, flies off and comes back empty. Both end on "Sent".
 - **Progress**: a candy cane that turns as it fills a glass tube.
 - **Tabs**: a string of lights, with the bulb of the current tab lit.
 - **Bell**: rings when the count goes up.
@@ -263,7 +263,7 @@ import { WinterToggle, WinterField, WinterRadio, WinterTabs, WinterProgress } fr
 | `WinterSlider` | `value`, `defaultValue`, `onChange(number)`, `min`, `max`, `step`, `label`, `disabled` |
 | `WinterRadio` | `options`, `value`, `defaultValue`, `onChange(option, index)`, `label`, `name` |
 | `WinterCheckbox` | `checked`, `defaultChecked`, `onChange(checked)`, `text`, `label`, `name`, `disabled` |
-| `WinterButton` | `text`, `onClick`, `type`, `disabled` |
+| `WinterButton` | `variant` (`"gift"` or `"sleigh"`), `text`, `done` (the word at the end, default `"Sent"`), `onClick` (at the press), `type`, `disabled` |
 | `WinterProgress` | `value` (0–100), `label` |
 | `WinterTabs` | `tabs`, `value` (index), `defaultValue`, `onChange(name, index)`, `label` |
 | `WinterBell` | `count`, `onClick`, `label` |
@@ -295,7 +295,7 @@ One script registers twenty tags. Same pieces, same props as attributes.
 <winter-slider value="58" label="Volume" theme="classic"></winter-slider>
 <winter-radio options="Standard, Express, Pickup" value="Express" label="Delivery"></winter-radio>
 <winter-checkbox text="Gift wrap" checked></winter-checkbox>
-<winter-button text="Send gift"></winter-button>
+<winter-button variant="sleigh" text="Send gift" done="Sent"></winter-button>
 <winter-progress value="64"></winter-progress>
 <winter-tabs tabs="Home, Gifts, Orders, You" value="1"></winter-tabs>
 <winter-bell count="3"></winter-bell>

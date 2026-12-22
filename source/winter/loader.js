@@ -1,7 +1,7 @@
 /* Snowflake loader · Winter set, Sara Lobo Library (saralobolibrary.com). A loading indicator that grows a crystal of ice,
    branch by branch, turns once in the light, melts, and grows another: never the same one twice.
    Made with craft by Sara Lobo. */
-import { THREE, THEMES, themeOf, Stage, litMaterial, under, style, clamp, lerp, smooth, reduced, rng } from './core.js';
+import { THREE, THEMES, themeOf, Stage, litMaterial, style, clamp, lerp, smooth, reduced, rng } from './core.js';
 const CSS = `.wt-loader{position:relative;display:inline-flex;align-items:center;gap:calc(var(--wt-size,40px)*.16);color:var(--wt-ink);font-family:inherit;font-size:clamp(13px,calc(var(--wt-size,40px)*.38),22px);line-height:1.2;letter-spacing:-.01em}.wt-loader i{position:relative;display:block;flex:none;width:var(--wt-size,40px);height:var(--wt-size,40px)}`;
 // six equal arms, each a spine with pairs of branches; aS is the moment each point of ice appears
 function crystal(seed, col) {
@@ -15,10 +15,10 @@ function crystal(seed, col) {
 export function mountLoader(host, o = {}) {
   style('wt-loader-css', CSS); const name = themeOf(o.theme), th = THEMES[name], calm = reduced(), text = o.text == null ? 'Loading' : o.text;
   const el = document.createElement('span'), box = document.createElement('i'); el.className = 'wt-loader'; el.setAttribute('role', 'status'); el.style.setProperty('--wt-ink', th.ink); el.appendChild(box); if (o.size) el.style.setProperty('--wt-size', typeof o.size === 'number' ? o.size + 'px' : o.size); if (text) { const s = document.createElement('span'); s.textContent = text; el.appendChild(s); } else el.setAttribute('aria-label', 'Loading'); host.appendChild(el);
-  const ice = new THREE.Color(name === 'snow' ? '#8fb6e6' : name === 'classic' ? '#ffe9e6' : '#cfe0f5'), sc = new THREE.Scene(), m = litMaterial(th, { ice: 1, side: THREE.DoubleSide }), g = new THREE.Group(); let seed = o.seed || 3 + Math.floor((o.manual ? 0 : Math.random()) * 900), mesh = new THREE.Mesh(crystal(seed, ice), m); g.add(mesh); const sh = under(th, 2.3, .7, .12, -.98); sh.position.z = -1.2; sc.add(sh, g);
+  const ice = new THREE.Color(name === 'snow' ? '#8fb6e6' : name === 'classic' ? '#ffe9e6' : '#cfe0f5'), sc = new THREE.Scene(), m = litMaterial(th, { ice: 1, side: THREE.DoubleSide }), g = new THREE.Group(); let seed = o.seed || 3 + Math.floor((o.manual ? 0 : Math.random()) * 900), mesh = new THREE.Mesh(crystal(seed, ice), m); g.add(mesh); sc.add(g);
   const GROW = 1.7, HOLD = .75, MELT = .5; let t = 0, spin = 0, all = 0;
-  const stage = new Stage(box, { w: 2, h: 2, pad: [.15, .15, .4, .15], manual: o.manual, scenes: [sc], step(dt) { t += dt; all += dt; if (t > GROW + HOLD + MELT) { t = 0; mesh.geometry.dispose(); mesh.geometry = crystal(seed = (seed * 31 + 7) % 99991, ice); }
-    const u = clamp(t / GROW), grow = calm ? 1 : 1 - Math.pow(1 - u, 1.7), out = calm ? 0 : smooth(GROW + HOLD, GROW + HOLD + MELT, t); m.uniforms.uCut.value = grow * 1.03; sh.material.uniforms.uA.value = th.shadowA * grow * (1 - out); g.scale.setScalar(lerp(.9, 1, grow) * (1 - out * out)); spin += dt * (calm ? 0 : .35 + 1.1 * smooth(GROW * .8, GROW + .3, t)); g.rotation.set(Math.sin(all * .9) * .3 - .12, Math.sin(all * 1.3) * .5, spin * .5);
+  const stage = new Stage(box, { w: 2, h: 2, pad: [.15, .15, .15, .15], manual: o.manual, scenes: [sc], step(dt) { t += dt; all += dt; if (t > GROW + HOLD + MELT) { t = 0; mesh.geometry.dispose(); mesh.geometry = crystal(seed = (seed * 31 + 7) % 99991, ice); }
+    const u = clamp(t / GROW), grow = calm ? 1 : 1 - Math.pow(1 - u, 1.7), out = calm ? 0 : smooth(GROW + HOLD, GROW + HOLD + MELT, t); m.uniforms.uCut.value = grow * 1.03; g.scale.setScalar(lerp(.9, 1, grow) * (1 - out * out)); spin += dt * (calm ? 0 : .35 + 1.1 * smooth(GROW * .8, GROW + .3, t)); g.rotation.set(Math.sin(all * .9) * .3 - .12, Math.sin(all * 1.3) * .5, spin * .5);
     m.uniforms.uWarmPos.value.set(1, -1, 1); m.uniforms.uWarmI.value = .5; return !calm; } });
   if (o.manual) stage.frame(.016);
   return { element: el, stage, tick: (dt) => stage.frame(dt), destroy() { stage.destroy(); el.remove(); } };

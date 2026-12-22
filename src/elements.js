@@ -179,7 +179,7 @@ winter('field', 'value', ['type', 'placeholder', 'label', 'name', 'autocomplete'
 winter('slider', 'value', ['min', 'max', 'step', 'label', 'disabled']);
 winter('radio', 'value', ['options', 'label', 'name']);
 winter('checkbox', 'checked', ['text', 'label', 'name', 'disabled']);
-winter('button', null, ['text', 'type', 'disabled']);
+winter('button', null, ['text', 'done', 'variant', 'type', 'disabled']);
 winter('progress', 'value', ['label']);
 winter('tabs', 'value', ['tabs', 'label']);
 winter('bell', 'count', ['label']);

@@ -185,6 +185,11 @@ export const capsule = (half, r, cap = 40, rad = 96, len = 60) => {
   for (let i = 0; i < pts.length - 1; i++) for (let j = 0; j < rad; j++) { const a = i * w + j, b = a + w; I.push(a, a + 1, b, b, a + 1, b + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g;
 };
+// a box with round edges that can change its size at any moment, from a pill to a parcel: a sphere pulled apart at the middle
+export class Soft {
+  constructor(mat, color) { const g = new THREE.SphereGeometry(1, 72, 48); this.n = g.attributes.position.array.slice(); this.mesh = new THREE.Mesh(paint(g, color), mat); const q = this.mesh.geometry.attributes.position.array; this.n = q.slice(); this.mesh.geometry.attributes.normal.array.set(this.n); }
+  to(hx, hy, hz, r) { const P = this.mesh.geometry.attributes.position, a = P.array, n = this.n, cx = Math.max(0, hx - r), cy = Math.max(0, hy - r), cz = Math.max(0, hz - r); for (let i = 0; i < n.length; i += 3) { a[i] = n[i] * r + Math.sign(Math.round(n[i] * 1e4)) * cx; a[i + 1] = n[i + 1] * r + Math.sign(Math.round(n[i + 1] * 1e4)) * cy; a[i + 2] = n[i + 2] * r + Math.sign(Math.round(n[i + 2] * 1e4)) * cz; } P.needsUpdate = true; return this; }
+}
 export const paint = (geo, color, snow = 0, glow = 0) => new Shape().add(geo, null, color, snow, glow).build();
 
 // falling snow: soft round flakes, moved by whoever owns them

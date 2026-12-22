@@ -11,7 +11,7 @@ import { WinterToggle, WinterField, WinterSlider, WinterRadio, WinterCheckbox, W
 <WinterSlider theme="classic" value={volume} onChange={setVolume} label="Volume" />
 <WinterRadio options={['Standard', 'Express', 'Pickup']} value={delivery} onChange={setDelivery} label="Delivery" />
 <WinterCheckbox text="Gift wrap" checked={gift} onChange={setGift} />
-<WinterButton text="Send gift" onClick={send} />   // send: your own handler
+<WinterButton variant="sleigh" text="Send gift" done="Sent" onClick={send} />   // send: your own handler
 <WinterProgress value={64} />
 <WinterTabs tabs={['Home', 'Gifts', 'Orders', 'You']} value={tab} onChange={(name, index) => setTab(index)} />
 <WinterBell count={3} onClick={openInbox} />   // openInbox: your own handler
@@ -27,5 +27,5 @@ Props of all ten:
 - theme: "night" (default, for a dark ground), "snow" (for a light one) or "classic" (for deep red)
 - size: the piece's height, px or any CSS length
 
-Ten everyday controls for December in 3D (WebGL; the package brings three.js): a snow globe toggle, a text field that gathers snow, a snowball slider, glass bauble radios, a gift checkbox, a snowy button, a candy cane progress bar, tabs on a string of lights, a bell and an ice crystal loader. They are real form controls underneath. Use only the ones my app needs, in one theme, without restyling or rebuilding them.
+Ten everyday controls for December in 3D (WebGL; the package brings three.js): a snow globe toggle that goes from night to day, a text field cut from ice where snow settles on the letters, a snowball slider, glass bauble radios, a cookie checkbox, a button that turns into a parcel (variant "gift") or Santa's sleigh (variant "sleigh"), a candy cane progress bar, tabs on a string of lights, a bell and an ice crystal loader. They are real form controls underneath. Use only the ones my app needs, in one theme, without restyling or rebuilding them.
 Docs: https://www.npmjs.com/package/craft-library
