@@ -1,0 +1,31 @@
+Add the Winter set from Sara Lobo Library to my app.
+
+Install:
+npm install craft-library
+
+Usage (React 18+):
+import { WinterToggle, WinterField, WinterSlider, WinterRadio, WinterCheckbox, WinterButton, WinterProgress, WinterTabs, WinterBell, WinterLoader } from 'craft-library';
+
+<WinterToggle theme="night" checked={on} onChange={setOn} label="Snow mode" />
+<WinterField theme="snow" type="email" placeholder="Your email" value={email} onChange={setEmail} />
+<WinterSlider theme="classic" value={volume} onChange={setVolume} label="Volume" />
+<WinterRadio options={['Standard', 'Express', 'Pickup']} value={delivery} onChange={setDelivery} label="Delivery" />
+<WinterCheckbox text="Gift wrap" checked={gift} onChange={setGift} />
+<WinterButton text="Send gift" onClick={send} />   // send: your own handler
+<WinterProgress value={64} />
+<WinterTabs tabs={['Home', 'Gifts', 'Orders', 'You']} value={tab} onChange={(name, index) => setTab(index)} />
+<WinterBell count={3} onClick={openInbox} />   // openInbox: your own handler
+<WinterLoader text="Loading" />
+
+Plain HTML (no build step):
+<script src="https://cdn.jsdelivr.net/npm/craft-library@0/dist/craft.js"></script>
+<winter-toggle checked label="Snow mode"></winter-toggle>
+<winter-field type="email" placeholder="Your email" theme="snow"></winter-field>
+<!-- also winter-slider, winter-radio, winter-checkbox, winter-button, winter-progress, winter-tabs, winter-bell and winter-loader; a change fires "winterchange" with e.detail.value -->
+
+Props of all ten:
+- theme: "night" (default, for a dark ground), "snow" (for a light one) or "classic" (for deep red)
+- size: the piece's height, px or any CSS length
+
+Ten everyday controls for December in 3D (WebGL; the package brings three.js): a snow globe toggle, a text field that gathers snow, a snowball slider, glass bauble radios, a gift checkbox, a snowy button, a candy cane progress bar, tabs on a string of lights, a bell and an ice crystal loader. They are real form controls underneath. Use only the ones my app needs, in one theme, without restyling or rebuilding them.
+Docs: https://www.npmjs.com/package/craft-library

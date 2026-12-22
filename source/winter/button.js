@@ -1,0 +1,26 @@
+/* First snow button · Winter set, Sara Lobo Library (saralobolibrary.com). A button the snow settled on: the pointer
+   stirs it, a press squeezes the button and what lay on top slides off; then it starts to gather again.
+   Made with craft by Sara Lobo. */
+import { THREE, THEMES, themeOf, Stage, Spring, Heap, capsule, paint, litMaterial, under, style, clamp, reduced } from './core.js';
+const CSS = `.wt-button{appearance:none;-webkit-appearance:none;position:relative;display:inline-block;height:var(--wt-size,56px);min-width:calc(var(--wt-size,56px)*2);padding:calc(var(--wt-size,56px)*.09) calc(var(--wt-size,56px)*.62) 0;margin:0;border:0;border-radius:999px;background:none;color:var(--wt-ink);font:inherit;font-weight:500;font-size:calc(var(--wt-size,56px)*.31);letter-spacing:-.015em;line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.wt-button b{position:relative;z-index:1;display:inline-block;font-weight:inherit;will-change:transform}.wt-button:focus{outline:none}.wt-button:focus-visible{outline:2px solid var(--wt-ring);outline-offset:5px}.wt-button:disabled{opacity:.45;cursor:not-allowed}`;
+const SKIN = { night: ['#efe2cc', '#1d1712'], snow: ['#2c3850', '#f7f9fd'], classic: ['#f7ead6', '#7a0c1b'] };
+export function mountButton(host, o = {}) {
+  style('wt-button-css', CSS); const name = themeOf(o.theme), th = THEMES[name], calm = reduced(), [skin, ink] = SKIN[name];
+  const el = document.createElement('button'), txt = document.createElement('b'); el.type = o.type || 'button'; el.className = 'wt-button'; txt.textContent = o.text || 'Send gift'; el.appendChild(txt); el.style.setProperty('--wt-ink', ink); el.style.setProperty('--wt-ring', th.ink); if (o.size) el.style.setProperty('--wt-size', typeof o.size === 'number' ? o.size + 'px' : o.size); if (o.disabled) el.disabled = true; host.appendChild(el);
+  const press = new Spring(0, 480, 21); let heap, W = 2, side = 1;
+  const build = (ratio) => { W = ratio; const half = Math.max(.01, ratio - 1), a = new THREE.Scene(), b = new THREE.Scene(), g = new THREE.Group(), t = new THREE.Group(), sh = under(th, 2 * W + 1.2, 1.7, half, -1.06), m = litMaterial(th, { gloss: .8, reach: 2.4 }); if (name === 'night') { m.uniforms.uKey.value.set(1.15, 1, .82); m.uniforms.uSky.value = new THREE.Color('#9a9184'); } if (name !== 'snow') m.uniforms.uGround.value = new THREE.Color('#a3978a'); g.add(new THREE.Mesh(paint(capsule(half, 1, 30, 72, 2), new THREE.Color(skin)), m)); a.add(sh, g);
+    const old = heap; heap = new Heap(th, half, { full: .46, seed: o.seed || 9, start: old ? old.level : 1 }); t.add(heap.mask, heap.mesh, heap.dots); b.add(t);
+    return { w: 2 * W, h: 2, pad: [.75, .6, 1, .6], scenes: [a, b], step(dt) { press.step(dt); const p = press.x; g.scale.set(1 - p * .018, 1 - p * .075, 1); t.scale.copy(g.scale); g.position.y = t.position.y = -p * .06; txt.style.transform = `translateY(${(p * .03 * el.offsetHeight).toFixed(2)}px) scale(${(1 - p * .025).toFixed(4)})`;
+      m.uniforms.uWarmPos.value.set(0, -1.6, 1.6); m.uniforms.uWarmI.value = .03; heap.mat.uniforms.uWarmPos.value.set(0, -.6, 1.6); heap.mat.uniforms.uWarmI.value = .16 * th.warmI; sh.material.uniforms.uG.value = th.glow * .16; heap.dots.material.uniforms.uPx.value = stage ? stage.px : 1; return heap.step(dt, calm ? 1 : .16) || !press.still; } }; };
+  const stage = new Stage(el, { build, manual: o.manual }); el.insertBefore(stage.cv, txt);
+  // where it is pressed the snow goes first, then the rest slides after it
+  const drop = (x) => { if (calm) return; side = x >= 0 ? 1 : -1; heap.knock(x, .75, .97, 0); const h = heap; for (let i = 1; i <= 4; i++) for (const s of [-1, 1]) { const at = x + s * i * .62; if (Math.abs(at) < W) wait.push([i * .045, at, h]); } stage.wake(); }; const wait = [];
+  const f0 = stage.frame.bind(stage); stage.frame = (dt) => { for (let i = wait.length - 1; i >= 0; i--) { wait[i][0] -= dt; if (wait[i][0] <= 0) { const [, x, h] = wait.splice(i, 1)[0]; if (h === heap) h.knock(x, .55, .93, Math.sign(x) * .5); } } f0(dt); if (wait.length) stage.awake = true; };
+  const xOf = (e) => { const b = el.getBoundingClientRect(); return e.clientX || e.clientY ? clamp((e.clientX - b.left) / b.width * 2 - 1, -1, 1) * W * .9 : 0; };
+  el.addEventListener('pointerdown', (e) => { if (el.disabled || e.button) return; press.to = 1; stage.wake(); const up = () => { press.to = 0; stage.wake(); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); }; addEventListener('pointerup', up); addEventListener('pointercancel', up); });
+  let lastX = null; el.addEventListener('pointermove', (e) => { if (calm || e.pointerType !== 'mouse') return; const x = xOf(e); if (lastX == null || Math.abs(x - lastX) > .45) { if (lastX != null) { heap.knock(x, .22, .16, Math.sign(x - lastX) * .4); stage.wake(); } lastX = x; } }); el.addEventListener('pointerleave', () => { lastX = null; });
+  el.addEventListener('click', (e) => { drop(xOf(e)); if (!e.detail && !calm) press.v += 14; if (o.onClick) o.onClick(e); });
+  if (o.manual) stage.frame(.016);
+  return { element: el, stage, press: (x = 0) => { press.v += 14; drop(x); }, tick: (dt) => stage.frame(dt), destroy() { stage.destroy(); el.remove(); } };
+}

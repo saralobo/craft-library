@@ -1,6 +1,6 @@
 # Sara Lobo Library
 
-Interface pieces by [Sara Lobo](https://www.saralobodesign.com/), designed, tested and polished one detail at a time: a liquid glass nav bar, a bursting heart, a magnetic icon, an iridescent 3D card, a glass piggy bank, two "thinking" indicators, the Magic sphere and the Sweep, the Panorama, a hero for moving pictures, the Map pin, an address picker, and the Token wheel, an onboarding screen. Each one is the exact piece from the library, with its own CSS and motion, for React 18+ or plain HTML. The only dependency is three.js, for five of the 3D pieces, and it loads only when one of them is on the page.
+Interface pieces by [Sara Lobo](https://www.saralobodesign.com/), designed, tested and polished one detail at a time: a liquid glass nav bar, a bursting heart, a magnetic icon, an iridescent 3D card, a glass piggy bank, two "thinking" indicators, the Magic sphere and the Sweep, the Panorama, a hero for moving pictures, the Map pin, an address picker, the Token wheel, an onboarding screen, and the Winter set, ten everyday controls for December. Each one is the exact piece from the library, with its own CSS and motion, for React 18+ or plain HTML. The only dependency is three.js, for the 3D pieces that need it, and it loads only when one of them is on the page.
 
 ```bash
 npm install craft-library
@@ -231,9 +231,49 @@ import { PanoramaReel } from 'craft-library';
 
 It is WebGL with no dependencies, so one per screen is best. Your clip and pictures must come from your own site or one that allows CORS. The opening plays the first time it comes into view; without WebGL it shows the poster and the title, still.
 
+## Winter set
+
+Ten everyday controls for December, in 3D, each in three climates: `night` (dark glass and amber light), `snow` (a white morning) and `classic` (lacquered red and green, like an old toy).
+
+- **Toggle**: the knob is a snow globe. It rolls across the hills and the house inside lights up.
+- **Text field**: snow settles along the top and falls as you type.
+- **Slider**: you push a snowball. It grows and leaves its track open behind it.
+- **Radio**: glass baubles on threads. The chosen one lights up and swings.
+- **Checkbox**: a wrapped box, and the ribbon ties itself into the check.
+- **Button**: snow on top that slides off at the press.
+- **Progress**: a candy cane that turns as it fills a glass tube.
+- **Tabs**: a string of lights, with the bulb of the current tab lit.
+- **Bell**: rings when the count goes up.
+- **Loader**: an ice crystal that grows branch by branch, never the same twice.
+
+```jsx
+import { WinterToggle, WinterField, WinterRadio, WinterTabs, WinterProgress } from 'craft-library';
+
+<WinterToggle theme="night" checked={on} onChange={setOn} label="Snow mode" />
+<WinterField theme="snow" type="email" placeholder="Your email" value={email} onChange={setEmail} />
+<WinterRadio options={['Standard', 'Express', 'Pickup']} value={delivery} onChange={setDelivery} label="Delivery" />
+<WinterTabs tabs={['Home', 'Gifts', 'Orders', 'You']} value={tab} onChange={(name, index) => setTab(index)} />
+<WinterProgress theme="classic" value={64} />
+```
+
+| Component | Its own props |
+|---|---|
+| `WinterToggle` | `checked`, `defaultChecked`, `onChange(checked)`, `label`, `disabled` |
+| `WinterField` | `value`, `defaultValue`, `onChange(text)`, `type`, `placeholder`, `label`, `name`, `autocomplete`, `disabled` |
+| `WinterSlider` | `value`, `defaultValue`, `onChange(number)`, `min`, `max`, `step`, `label`, `disabled` |
+| `WinterRadio` | `options`, `value`, `defaultValue`, `onChange(option, index)`, `label`, `name` |
+| `WinterCheckbox` | `checked`, `defaultChecked`, `onChange(checked)`, `text`, `label`, `name`, `disabled` |
+| `WinterButton` | `text`, `onClick`, `type`, `disabled` |
+| `WinterProgress` | `value` (0–100), `label` |
+| `WinterTabs` | `tabs`, `value` (index), `defaultValue`, `onChange(name, index)`, `label` |
+| `WinterBell` | `count`, `onClick`, `label` |
+| `WinterLoader` | `text` (`""` for the crystal alone) |
+
+All of them take `theme` (`"night"`, `"snow"` or `"classic"`, default `"night"`) and `size`, the piece's height in px or any CSS length. The text uses your page's font. Put `night` on a dark ground, `snow` on a light one and `classic` on deep red. They are WebGL (three.js 0.169, which comes with the package and loads the first time one mounts) and share one context, so a whole form of them is fine. A piece at rest stops drawing, except the loader and the snow falling on the text field, and nothing draws off screen.
+
 ## Plain HTML
 
-One script registers ten tags. Same pieces, same props as attributes.
+One script registers twenty tags. Same pieces, same props as attributes.
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/craft-library@0/dist/craft.js"></script>
@@ -248,13 +288,25 @@ One script registers ten tags. Same pieces, same props as attributes.
 <panorama-reel heading="Lorem ipsum"></panorama-reel>  <!-- text, text-italic; video and stills as JSON; el.replay(); 100% wide, 640px tall unless you size it -->
 <map-pin></map-pin>                       <!-- "pinchange" and "pinconfirm" events: e.detail { address, neighbourhood, place }; label-title, label-confirm, label-confirmed; el.replay(); 100% wide, 560px tall unless you size it -->
 <token-wheel></token-wheel>               <!-- "tokenscontinue" event; label-eyebrow, label-title, label-cta, initials; frame="false", controls="false", turned; el.turn(true|false), el.replay(); 100% wide, 900px tall unless you size it -->
+
+<!-- the winter set: theme="night | snow | classic", size; "winterchange" event: e.detail.value; el.set(value) -->
+<winter-toggle checked label="Snow mode"></winter-toggle>
+<winter-field type="email" placeholder="Your email" theme="snow"></winter-field>
+<winter-slider value="58" label="Volume" theme="classic"></winter-slider>
+<winter-radio options="Standard, Express, Pickup" value="Express" label="Delivery"></winter-radio>
+<winter-checkbox text="Gift wrap" checked></winter-checkbox>
+<winter-button text="Send gift"></winter-button>
+<winter-progress value="64"></winter-progress>
+<winter-tabs tabs="Home, Gifts, Orders, You" value="1"></winter-tabs>
+<winter-bell count="3"></winter-bell>
+<winter-loader text="Loading"></winter-loader>
 ```
 
 With a bundler and no React: `import 'craft-library/elements'`.
 
 ## Motion and access
 
-Every item is a real `<button>` with an accessible name; the nav marks the chosen one with `aria-current` and moves with the arrow keys. The card is a `role="button"` that Enter, Space and the arrow keys turn over; the piggy bank and the map pin's map are labelled images; the pin's address is announced as it changes and Confirm is a real button. With `prefers-reduced-motion`, the heart only changes colour, the nav only slides, the magnet stays still, the card swaps faces with a fade, with no entrance and no breathing, the piggy bank stays in place while the coins appear inside it and its eyes close, the thinking balls hold still and only breathe, the panorama skips its opening and starts settled, the map pin appears in place without its flight, and the token wheel starts formed and still. The token wheel's wheel is a `role="button"` that Enter and Space replay, its title is a heading and its round buttons are real buttons with names. The panorama's title is a heading; its screens and cursor are decorative.
+Every item is a real `<button>` with an accessible name; the nav marks the chosen one with `aria-current` and moves with the arrow keys. The card is a `role="button"` that Enter, Space and the arrow keys turn over; the piggy bank and the map pin's map are labelled images; the pin's address is announced as it changes and Confirm is a real button. With `prefers-reduced-motion`, the heart only changes colour, the nav only slides, the magnet stays still, the card swaps faces with a fade, with no entrance and no breathing, the piggy bank stays in place while the coins appear inside it and its eyes close, the thinking balls hold still and only breathe, the panorama skips its opening and starts settled, the map pin appears in place without its flight, the token wheel starts formed and still, and the winter pieces change state without the springs or the falling snow. The winter pieces are real controls underneath (a switch, an input, a range, radios, a checkbox, buttons, tabs, a progress bar and a status), so forms, the keyboard and screen readers work as usual. The token wheel's wheel is a `role="button"` that Enter and Space replay, its title is a heading and its round buttons are real buttons with names. The panorama's title is a heading; its screens and cursor are decorative.
 
 MIT · [Sara Lobo Library](https://saralobolibrary.com)
 

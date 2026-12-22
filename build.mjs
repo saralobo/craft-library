@@ -128,6 +128,16 @@ if (!TOKENS.includes(CARD_THREE)) throw new Error('tokens.js: the three.js impor
 out('tokens.cdn.js', TOKENS);
 out('tokens.js', TOKENS.replace(CARD_THREE, "import * as THREE from 'three';"));
 
+// ---- winter set: ten 3D pieces that share one renderer, a module each in source/winter. They go out as one file, twice:
+// winter.js for bundlers (the `three` dependency) and winter.cdn.js with three.js from jsDelivr
+const THREE_URL = CARD_THREE.match(/'(.+)'/)[1];
+if (!read('winter/core.js').includes(CARD_THREE)) throw new Error('winter/core.js: the three.js import moved');
+for (const [file, three] of [['winter.cdn.js', THREE_URL], ['winter.js', 'three']]) await build({
+  entryPoints: [fileURLToPath(new URL('./source/winter/index.js', import.meta.url))], bundle: true, format: 'esm', target: 'es2020', charset: 'utf8', logLevel: 'error',
+  outfile: fileURLToPath(new URL('./dist/' + file, import.meta.url)),
+  plugins: [{ name: 'three', setup(b) { b.onResolve({ filter: /^https:/ }, () => ({ path: three, external: true })); } }]
+});
+
 // ---- thinking orbs (Magic sphere and Sweep): one engine draws both on a canvas
 out('thinking.js', `// Magic sphere and Sweep · Craft Library, by Sara Lobo. thinking.css and thinking.js from the library, unchanged,
 // around a mount.
@@ -159,18 +169,19 @@ out('panorama-assets.js', `// where the Panorama's own clip and pictures are: js
 cpSync(new URL('./source/panorama/', import.meta.url), new URL('./dist/panorama/', import.meta.url), { recursive: true });
 
 // ---- the hand-written parts, then the one-file build for a <script> tag
-for (const f of ['style.js', 'sign.js', 'index.js', 'elements.js', 'cdn.js', 'card-mount.js', 'card-load.js', 'piggy-mount.js', 'piggy-load.js', 'panorama-mount.js', 'pin-mount.js', 'pin-load.js', 'tokens-mount.js', 'tokens-load.js']) copyFileSync(new URL('./src/' + f, import.meta.url), new URL('./dist/' + f, import.meta.url));
-// in craft.js the card, the piggy bank, the map pin and the token wheel come from card.cdn.js, piggy.cdn.js, pin.cdn.js and
-// tokens.cdn.js next to it, so three.js never lands in the one file
+for (const f of ['style.js', 'sign.js', 'index.js', 'elements.js', 'cdn.js', 'card-mount.js', 'card-load.js', 'piggy-mount.js', 'piggy-load.js', 'panorama-mount.js', 'pin-mount.js', 'pin-load.js', 'tokens-mount.js', 'tokens-load.js', 'winter-mount.js', 'winter-load.js']) copyFileSync(new URL('./src/' + f, import.meta.url), new URL('./dist/' + f, import.meta.url));
+// in craft.js the card, the piggy bank, the map pin, the token wheel and the winter set come from card.cdn.js,
+// piggy.cdn.js, pin.cdn.js, tokens.cdn.js and winter.cdn.js next to it, so three.js never lands in the one file
 const cardFromCdn = { name: 'card-from-cdn', setup(b) {
   b.onResolve({ filter: /\/card-load\.js$/ }, () => ({ path: fileURLToPath(new URL('./src/card-load-cdn.js', import.meta.url)) }));
   b.onResolve({ filter: /\/piggy-load\.js$/ }, () => ({ path: fileURLToPath(new URL('./src/piggy-load-cdn.js', import.meta.url)) }));
   b.onResolve({ filter: /\/pin-load\.js$/ }, () => ({ path: fileURLToPath(new URL('./src/pin-load-cdn.js', import.meta.url)) }));
   b.onResolve({ filter: /\/tokens-load\.js$/ }, () => ({ path: fileURLToPath(new URL('./src/tokens-load-cdn.js', import.meta.url)) }));
+  b.onResolve({ filter: /\/winter-load\.js$/ }, () => ({ path: fileURLToPath(new URL('./src/winter-load-cdn.js', import.meta.url)) }));
   b.onResolve({ filter: /\/panorama-assets\.js$/ }, () => ({ path: fileURLToPath(new URL('./src/panorama-assets-cdn.js', import.meta.url)) }));
 } };
 await build({ entryPoints: [fileURLToPath(new URL('./dist/cdn.js', import.meta.url))], bundle: true, format: 'iife', target: 'es2020', outfile: fileURLToPath(new URL('./dist/craft.js', import.meta.url)), legalComments: 'none', plugins: [cardFromCdn], logLevel: 'error',
-  banner: { js: '/*! Sara Lobo Library · liquid glass nav bar, bursting heart, magnetic icon, iridescent card, glass piggy bank, magic sphere, sweep, panorama, map pin, token wheel · <glass-nav>, <like-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin>, <token-wheel> · https://saralobolibrary.com · MIT */' } });
+  banner: { js: '/*! Sara Lobo Library · liquid glass nav bar, bursting heart, magnetic icon, iridescent card, glass piggy bank, magic sphere, sweep, panorama, map pin, token wheel, winter set · <glass-nav>, <like-button>, <magnetic-icon>, <iridescent-card>, <piggy-bank>, <magic-sphere>, <sweep-sphere>, <panorama-reel>, <map-pin>, <token-wheel>, <winter-toggle>, <winter-field>, <winter-slider>, <winter-radio>, <winter-checkbox>, <winter-button>, <winter-progress>, <winter-tabs>, <winter-bell>, <winter-loader> · https://saralobolibrary.com · MIT */' } });
 // every file in dist/ starts with who made it, as a /*! comment: the kind minifiers and bundlers keep
 for (const f of readdirSync(new URL('./dist/', import.meta.url))) {
   if (!f.endsWith('.js')) continue;

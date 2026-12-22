@@ -10,6 +10,7 @@ import { mountThinking } from './thinking.js';
 import { mountPanoramaReel } from './panorama-mount.js';
 import { mountMapPin } from './pin-mount.js';
 import { mountTokenWheel } from './tokens-mount.js';
+import { mountWinter } from './winter-mount.js';
 import { sign } from './sign.js';
 
 sign();
@@ -139,4 +140,38 @@ export function TokenWheel({ height = 900, labels, frame, controls, autoplay, fo
   return createElement('div', { ref: host, className, style: { position: 'relative', width: '100%', height, ...style } });
 }
 
-export { mountLike, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountPanoramaReel, mountMapPin, mountTokenWheel };
+// The winter set: ten everyday pieces for December. theme: 'night', 'snow' or 'classic'. size: the piece's height, px or
+// any CSS length. The value prop (checked, value or count) moves the piece there; leave it out and use the default one to
+// let the piece keep its own. Changing the theme, or any other option, draws the piece again and keeps its value.
+// They load their 3D scene (three.js) the first time one mounts, and all of them share one WebGL context.
+function winterComponent(kind, name, key, options, fluid) {
+  const Default = key && 'default' + key[0].toUpperCase() + key.slice(1);
+  function Winter(props) {
+    const { className, style, onChange, onClick } = props, given = key ? props[key] : undefined;
+    const host = useRef(null), piece = useRef(null), now = useRef(given !== undefined ? given : Default ? props[Default] : undefined);
+    const change = useLatest(onChange), click = useLatest(onClick), o = {};
+    for (const k of ['theme', 'size', ...options]) if (props[k] !== undefined) o[k] = props[k];
+    useEffect(() => {
+      const m = piece.current = mountWinter(kind, host.current, { ...o, ...(key && now.current !== undefined ? { [key]: now.current } : {}),
+        onChange: (v, i) => { now.current = kind === 'tabs' ? i : v; if (change.current) change.current(v, i); },
+        onClick: (e) => click.current && click.current(e) });
+      return () => { m.destroy(); piece.current = null; };
+    }, [JSON.stringify(o)]);
+    useEffect(() => { if (given === undefined) return; now.current = given; if (piece.current) piece.current.set(given); }, [given]);
+    return createElement(fluid ? 'div' : 'span', { ref: host, className, style: { display: fluid ? 'block' : 'inline-block', width: fluid ? '100%' : undefined, verticalAlign: 'middle', ...style } });
+  }
+  Winter.displayName = name;
+  return Winter;
+}
+export const WinterToggle = winterComponent('toggle', 'WinterToggle', 'checked', ['label', 'disabled']);
+export const WinterField = winterComponent('field', 'WinterField', 'value', ['type', 'placeholder', 'label', 'name', 'autocomplete', 'disabled'], true);
+export const WinterSlider = winterComponent('slider', 'WinterSlider', 'value', ['min', 'max', 'step', 'label', 'disabled'], true);
+export const WinterRadio = winterComponent('radio', 'WinterRadio', 'value', ['options', 'label', 'name']);
+export const WinterCheckbox = winterComponent('checkbox', 'WinterCheckbox', 'checked', ['text', 'label', 'name', 'disabled']);
+export const WinterButton = winterComponent('button', 'WinterButton', null, ['text', 'type', 'disabled']);
+export const WinterProgress = winterComponent('progress', 'WinterProgress', 'value', ['label'], true);
+export const WinterTabs = winterComponent('tabs', 'WinterTabs', 'value', ['tabs', 'label'], true);
+export const WinterBell = winterComponent('bell', 'WinterBell', 'count', ['label']);
+export const WinterLoader = winterComponent('loader', 'WinterLoader', null, ['text']);
+
+export { mountWinter, mountLike, mountMagnet, mountGlassNav, mountIridescentCard, mountPiggyBank, mountThinking, mountPanoramaReel, mountMapPin, mountTokenWheel };
