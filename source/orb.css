@@ -1,0 +1,151 @@
+/* Orb · Sara Lobo Library
+   orb.js draws the orb and its ground on a canvas that fills the element. Give the element a size (it is a block,
+   100% wide; the height is yours to set, or --orb-height). With { controls: true } it also carries its dashboard: a
+   clean glass bar along the bottom with the three tones and the five states, dark glass on the dark tones and light
+   glass on Mist. */
+
+.orb {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--orb-height, 420px);
+  overflow: hidden;
+  container-type: inline-size;
+  --orb-ui-ink: #F4F4F5;
+  --orb-ui-dim: rgba(244, 244, 245, .58);
+  --orb-ui-a: rgba(255, 255, 255, .10);
+  --orb-ui-b: rgba(255, 255, 255, .04);
+  --orb-ui-rim: rgba(255, 255, 255, .24);
+  --orb-ui-edge: rgba(255, 255, 255, .07);
+  --orb-ui-hair: rgba(0, 0, 0, .35);
+  --orb-ui-on: rgba(255, 255, 255, .92);
+  --orb-ui-on-ink: #0B0C0E;
+}
+.orb[data-orb-tone="mist"] {
+  --orb-ui-ink: #141518;
+  --orb-ui-dim: rgba(20, 21, 24, .56);
+  --orb-ui-a: rgba(255, 255, 255, .66);
+  --orb-ui-b: rgba(255, 255, 255, .40);
+  --orb-ui-rim: rgba(255, 255, 255, 1);
+  --orb-ui-edge: rgba(255, 255, 255, .30);
+  --orb-ui-hair: rgba(16, 20, 36, .08);
+  --orb-ui-on: #141518;
+  --orb-ui-on-ink: #FFFFFF;
+}
+.orb-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* the dashboard */
+.orb-ui {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  z-index: 2;
+  width: max-content;
+  margin: 0 auto;           /* centred with the whole width to use, so it stays on one line while there is room */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: calc(100% - 24px);
+  padding: 4px;
+  border-radius: 999px;
+  font: 500 12.5px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  letter-spacing: -.012em;
+  color: var(--orb-ui-ink);
+  background: linear-gradient(180deg, var(--orb-ui-a), var(--orb-ui-b));
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: inset 0 1px 0 var(--orb-ui-rim), inset 0 0 0 1px var(--orb-ui-edge), 0 0 0 .5px var(--orb-ui-hair), 0 12px 30px -14px rgba(0, 0, 0, .55);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  transition: color .4s ease, background .4s ease, box-shadow .4s ease;
+}
+.orb-tones,
+.orb-states {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.orb-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: var(--orb-ui-dim);
+  opacity: .35;
+}
+.orb-tone,
+.orb-state {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.orb-tone {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+.orb-tone i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 0 0 0 var(--orb-ui-ink);
+  transition: box-shadow .35s cubic-bezier(.2, .8, .2, 1);
+}
+.orb-tone[data-tone="steel"] i { background: radial-gradient(circle at 35% 30%, #EEF0F4 0 14%, #5A5C62 46%, #1E1F22 100%); }
+.orb-tone[data-tone="mist"] i { background: radial-gradient(circle at 35% 30%, #FFFFFF 0 18%, #E4E5E9 52%, #BFC1C6 100%); }
+.orb-tone[data-tone="blue"] i { background: radial-gradient(circle at 35% 30%, #CFE0FF 0 12%, #3F6FFF 46%, #061238 100%); }
+.orb-tone[aria-checked="true"] i { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 0 0 2px var(--orb-ui-ink); }
+.orb-state {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  color: var(--orb-ui-dim);
+  white-space: nowrap;
+  transition: color .3s ease;
+}
+.orb-state:hover { color: var(--orb-ui-ink); }
+.orb-state[aria-checked="true"] { color: var(--orb-ui-on-ink); }
+/* the chosen state's pill, sliding from one to the next */
+.orb-ind {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: 0;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--orb-ui-on);
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1), width .45s cubic-bezier(.2, .8, .2, 1), background-color .4s ease;
+}
+.orb-tone:focus-visible,
+.orb-state:focus-visible {
+  outline: 2px solid var(--orb-ui-ink);
+  outline-offset: 1px;
+}
+/* narrow: the tones over the states, a little tighter */
+@container (max-width: 470px) {
+  .orb-ui { border-radius: 22px; row-gap: 2px; padding: 4px 6px 5px; }
+  .orb-sep { display: none; }
+  .orb-tones { width: 100%; justify-content: center; }
+  .orb-state { height: 28px; padding: 0 7px; font-size: 11px; }
+  .orb-ind { height: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb-ind { transition: none; }
+}

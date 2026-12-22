@@ -1,0 +1,66 @@
+/* Joinha · Sara Lobo Library
+   A thumbs up and a thumbs down in one group. joinha.js draws them and runs their physics. The size is --joinha-size
+   (default 24px, the size of an icon in an app); the colour is the text colour around it (set color on it or on its
+   parent, or --joinha-color). */
+
+.joinha {
+  --joinha-size: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--joinha-gap, calc(var(--joinha-size) * .2));
+  color: var(--joinha-color, currentColor);   /* currentColor as the colour itself means: the text colour it sits in */
+  line-height: 0;
+  vertical-align: middle;
+}
+.joinha-btn {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: calc(var(--joinha-size) * .25);
+  border: 0;
+  border-radius: calc(var(--joinha-size) * .4);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;                /* a hold charges the jump: the press must not turn into a scroll */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.joinha-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.joinha-slot {
+  position: relative;
+  display: block;
+  width: var(--joinha-size);
+  height: var(--joinha-size);
+  pointer-events: none;
+}
+.joinha-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;                 /* the jump and the ring of dots leave the icon's box */
+  display: block;
+}
+.joinha-out {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linejoin: round;
+}
+.joinha-fill {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.joinha-dot {
+  fill: currentColor;
+}
