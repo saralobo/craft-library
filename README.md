@@ -357,6 +357,10 @@ It is WebGL with no dependencies, so one per screen is best. Your clip and pictu
 
 ## Winter set
 
+<a href="https://saralobolibrary.com/winter?ref=npm"><img src="https://saralobolibrary.com/og/winter.jpg" width="600" alt="Winter set, Sara Lobo Library"></a>
+
+[See it live and copy its prompt →](https://saralobolibrary.com/winter?ref=npm)
+
 Nine everyday controls for December, in 3D, each in three climates: `night` (dark glass and amber light), `snow` (a white morning) and `classic` (lacquered red and green, like an old toy).
 
 - **Toggle**: a snow globe rolls across a valley. Off is night, with a moon and stars; on is broad day.

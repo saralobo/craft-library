@@ -11,13 +11,13 @@
     toggle: ['mountToggle', 'night', function (s) { return { size: s ? 104 : 150, checked: false, label: 'Snow mode' }; }, function (p) { p.set(!p.checked); }],
     slider: ['mountSlider', 'classic', function (s) { return { size: s ? 48 : 60, value: 30, label: 'Volume' }; }, function (p) { glide(p, p.value > 55 ? 22 : 78); }],
     radio: ['mountRadio', 'night', function (s) { return { size: s ? 62 : 92, value: 0, options: WAYS, label: 'Delivery' }; }, function (p) { p.set((WAYS.indexOf(p.value) + 1) % 3); }],
-    checkbox: ['mountCheckbox', 'night', function (s) { return { size: s ? 72 : 92, checked: false, text: 'Gift wrap' }; }, function (p) { p.set(!p.checked); }],
+    checkbox: ['mountCheckbox', 'night', function (s) { return { size: s ? 84 : 124, checked: false, text: 'Gift wrap' }; }, function (p) { p.set(!p.checked); }],
     sleigh: ['mountButton', 'snow', function (s) { return { size: s ? 68 : 88, text: 'Send gift', done: 'Sent', variant: 'sleigh' }; }, function (p) { p.press(); }],
     gift: ['mountButton', 'classic', function (s) { return { size: s ? 68 : 88, text: 'Send gift', done: 'Sent', variant: 'gift' }; }, function (p) { p.press(); }],
     progress: ['mountProgress', 'night', function (s) { return { size: s ? 32 : 38, value: 12 }; }, function (p) { p.set(p.value >= 90 ? 12 : 100); }],
     tabs: ['mountTabs', 'classic', function (s) { return { size: s ? 68 : 82, value: 0, tabs: ['Home', 'Shop', 'Cart', 'Profile'] }; }, function (p) { p.set((p.value + 1) % 4); }],
-    bell: ['mountBell', 'classic', function (s) { return { size: s ? 92 : 116, count: 0 }; }, function (p) { p.set(p.count + 1); }],
-    loader: ['mountLoader', 'night', function () { return { size: 92, text: 'Loading' }; }, null]
+    bell: ['mountBell', 'classic', function (s) { return { size: s ? 112 : 150, count: 0 }; }, function (p) { p.set(p.count + 1); }],
+    loader: ['mountLoader', 'night', function (s) { return { size: s ? 116 : 150, text: 'Loading' }; }, null]
   };
   var raf = 0;
   function glide(p, to) {                                      // a hand moving the snowball, not a jump
@@ -66,8 +66,10 @@
       });
       var markState = function () {
         var st = document.getElementById('states'), i = Object.keys(SET).indexOf(kind);
+        if (st && st.firstChild) st.firstChild.textContent = 'Componentes';   // here the row picks a component, not a state
         if (st && st.__mark) st.__mark(st.querySelectorAll('button')[i]);
       };
+      setTimeout(markState, 0);                                // once the page has written the row
       var ready = mount();
       t.__winter = { show: function (k) { kind = k; ready = mount(); } };
       return {
